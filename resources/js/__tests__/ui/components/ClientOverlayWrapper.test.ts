@@ -105,19 +105,23 @@ describe('ClientOverlayWrapper.vue', () => {
       });
     });
 
-    test('displays stockpile component for stockpile Vue page', async () => {
+    test.each([
+      ['smithy', 'SmithyPage', 'Smithy Page'],
+      ['bakery', 'BakeryPage', 'Bakery Page'],
+      ['archeryshop', 'ArcheryShopPage', 'Archery Shop Page'],
+      ['travelbureau', 'TravelBureauPage', 'Travel Bureau Page'],
+      ['zinsstore', 'ZinsStorePage', 'Zins Store Page'],
+    ])('renders %s via vuePageMap', async (building, stubName, label) => {
       renderClientOverlay({
         stubs: {
-          StockpilePage: { template: '<div>Stockpile Page</div>' },
+          [stubName]: { template: `<div>${label}</div>` },
         },
       });
 
-      gameEventBus.emit('RENDER_BUILDING', {
-        building: 'stockpile',
-      });
+      gameEventBus.emit('RENDER_BUILDING', { building });
 
       await waitFor(() => {
-        expect(screen.getByText('Stockpile Page')).toBeInTheDocument();
+        expect(screen.getByText(label)).toBeInTheDocument();
       });
     });
 

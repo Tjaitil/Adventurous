@@ -61,6 +61,11 @@ import {
   nextTick,
 } from 'vue';
 import ArmoryPage from '../buildings/ArmoryPage.vue';
+import SmithyPage from '../buildings/SmithyPage.vue';
+import BakeryPage from '../buildings/BakeryPage.vue';
+import ArcheryShopPage from '../buildings/ArcheryShopPage.vue';
+import TravelBureauPage from '../buildings/TravelBureauPage.vue';
+import ZinsStorePage from '../buildings/ZinsStorePage.vue';
 import { ClientOverlayInterface } from '@/clientScripts/clientOverlayInterface';
 import { buildingDataPreloader } from '@/ui/services/buildingDataPreloader';
 import StockpilePage from '../buildings/StockpilePage.vue';
@@ -74,7 +79,7 @@ const newsContent = useTemplateRef<HTMLElement>('newsContent');
 const externalContent = ref<HTMLElement | null>(null);
 
 // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-const internalComponent = shallowRef<typeof ArmoryPage | null>(null);
+const internalComponent = shallowRef<VuePageComponent | null>(null);
 
 const currentComponent = computed({
   get() {
@@ -122,6 +127,7 @@ const unsubRenderBuilding = gameEventBus.subscribe('RENDER_BUILDING', obj => {
         break;
       }
     }
+
     externalRendering.value = false;
     return;
   } else {
