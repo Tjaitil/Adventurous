@@ -17,9 +17,13 @@ const server = setupServer(...restHandlers);
 // moving keyboard/selection focus between options.
 Element.prototype.scrollIntoView = () => {};
 
-beforeAll(() => { server.listen({ onUnhandledRequest: 'error' }); });
+beforeAll(() => {
+  server.listen({ onUnhandledRequest: 'error' });
+});
 
-afterAll(() => { server.close(); });
+afterAll(() => {
+  server.close();
+});
 
 afterEach(() => {
   cleanup();
