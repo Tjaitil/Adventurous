@@ -32,6 +32,9 @@ importers:
       pinia:
         specifier: ^3.0.4
         version: 3.0.4(typescript-native-bridge@6.0.3-bridge.7.tsgo.7.0.2)(vue@3.5.43(typescript-native-bridge@6.0.3-bridge.7.tsgo.7.0.2))
+      reka-ui:
+        specifier: ^2.11.0
+        version: 2.11.0(vue@3.5.43(typescript-native-bridge@6.0.3-bridge.7.tsgo.7.0.2))
       vite:
         specifier: ^8.4.4
         version: 8.4.4(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)
@@ -4385,8 +4388,8 @@ snapshots:
 
   '@floating-ui/vue@2.0.1(vue@3.5.43(typescript-native-bridge@6.0.3-bridge.7.tsgo.7.0.2))':
     dependencies:
-      '@floating-ui/dom': 1.8.0
-      '@floating-ui/utils': 0.2.12
+      '@floating-ui/dom': 1.8.1
+      '@floating-ui/utils': 0.2.13
       vue: 3.5.43(typescript-native-bridge@6.0.3-bridge.7.tsgo.7.0.2)
 
   '@humanfs/core@0.19.2':
