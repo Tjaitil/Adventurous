@@ -16,6 +16,10 @@ import type { WorldMapData } from '../types/Advclient';
 import { HUD } from './HUD';
 import { addModuleTester } from '@/devtools/ModuleTester';
 import type { Delta, Drawable } from '../types/gamepieces/Drawable';
+import { SpriteLoadError } from '@/engine/Sprite';
+import type { Sprite } from '@/engine/Sprite';
+import { EventEmitter } from '@/engine/EventEmitter';
+import type { GamePiecesEvents } from '@/types/gamepieces/GamePiecesEvents';
 
 export type gameObjectTypes = Character | Building | BaseStaticGameObject;
 export type gridObjectTypes = gameObjectTypes | Daqloon;
@@ -26,7 +30,7 @@ let draw = false;
 export const GamePieces = {
   nonDrawingTypes: ['figure', 'nc_object', 'start_point', 'daqloon'],
   assets: [],
-  events: [],
+  events: new EventEmitter<GamePiecesEvents>(),
   items: [] as Item[],
   objects: [] as gameObjectTypes[],
   daqloon: [] as Daqloon[],
@@ -47,6 +51,28 @@ export const GamePieces = {
     this.player.load(xbase, ybase, null);
     this.loadDaqloonFightingArea(mapData.daqloon_fighting_areas);
     this.loadStaticPieces(mapData.objects);
+    void this.loadSprites([
+      ...this.player.sprites.map(sprite => ({ sprite, id: this.player.id })),
+      ...this.objects.filter(
+        object => !this.nonDrawingTypes.includes(object.type),
+      ),
+      ...this.daqloon,
+    ]);
+  },
+  async loadSprites(pieces: { sprite: Sprite; id: number }[]): Promise<void> {
+    await Promise.all(
+      pieces.map(({ sprite, id }) =>
+        sprite.load().catch((error: unknown) => {
+          if (!(error instanceof SpriteLoadError)) {
+            throw error;
+          }
+          this.events.emit('spriteLoadError', {
+            src: error.src,
+            gamePieceId: id,
+          });
+        }),
+      ),
+    );
   },
   loadDaqloonFightingArea(daqloonFightingAreas: IDaqloonFightingArea[]) {
     if (daqloonFightingAreas !== undefined && daqloonFightingAreas.length > 0) {

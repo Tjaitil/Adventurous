@@ -1,5 +1,6 @@
 import type { ItemSprite } from '../types/ItemSprite';
 import { AssetPaths } from './ImagePath';
+import { Sprite } from '@/engine/Sprite';
 
 export function makeSprite(
   name: string,
@@ -7,11 +8,7 @@ export function makeSprite(
   height: number,
   src: string,
 ) {
-  const image = new Image(width, height);
+  const image = new Sprite(width, height, AssetPaths.getImagePngPath(src));
   const spriteObject: ItemSprite = { name, image, src, width, height };
-  image.src = AssetPaths.getImagePath(src + '.png');
-  image.onerror = () => {
-    console.log(image.src + ' Sprite loading failed');
-  };
   return spriteObject;
 }

@@ -9,6 +9,7 @@ import {
   type DirectionBlockedCheck,
 } from './MovingGameObject';
 import { AssetPaths } from '../clientScripts/ImagePath';
+import { Sprite } from '@/engine/Sprite';
 
 export class Daqloon extends MovingGameObject implements Drawable {
   ANIM_IDLE_DURATION = 0.167; // ~6 frames/sec  — spawn / death / idle cycle
@@ -30,7 +31,7 @@ export class Daqloon extends MovingGameObject implements Drawable {
   drawY = 0;
   spriteXIndex = 0;
   spriteYIndex = 2;
-  sprite = new Image(160, 64);
+  sprite: Sprite;
   src = '';
   type = 'daqloon';
   visible = true;
@@ -79,7 +80,11 @@ export class Daqloon extends MovingGameObject implements Drawable {
     this.health = 10;
     this.drawX = Math.round(this.x - viewport.offsetX);
     this.drawY = Math.round(this.y - viewport.offsetY);
-    this.sprite.src = AssetPaths.getImagePath('daqloon sprite.png');
+    this.sprite = new Sprite(
+      160,
+      64,
+      AssetPaths.getImagePath('daqloon sprite.png'),
+    );
   }
 
   setDiameter() {
@@ -145,19 +150,21 @@ export class Daqloon extends MovingGameObject implements Drawable {
     const src = response.data.item;
     if (src === undefined) return;
 
-    GamePieces.items.push(
-      new Item({
-        x,
-        y,
-        drawX,
-        drawY,
-        src,
-        width: 24,
-        height: 24,
-        frameWidth: 32,
-        frameHeight: 32,
-      }),
-    );
+    const item = new Item({
+      x,
+      y,
+      drawX,
+      drawY,
+      src,
+      width: 24,
+      height: 24,
+      frameWidth: 32,
+      frameHeight: 32,
+    });
+    GamePieces.items.push(item);
+    void GamePieces.loadSprites([
+      { sprite: item.spriteObject.image, id: item.id },
+    ]);
   }
   calculateHitTextCoordinates() {
     let leftOrRightOf = getRandomInteger(0, 1) === 0 ? -1 : 1;

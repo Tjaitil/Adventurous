@@ -262,3 +262,25 @@ describe('Player death event', () => {
     expect(Game.setWorld).not.toHaveBeenCalled();
   });
 });
+
+describe('Player sprites', () => {
+  test('sets sources on construction', () => {
+    const player = new Player();
+
+    expect(
+      [
+        player.sprite,
+        player.spriteAttack,
+        player.headSprite,
+        player.bodySprite,
+        player.legsSprite,
+      ].map(sprite => sprite.getAttribute('src')),
+    ).toEqual([
+      '/images/character1.png',
+      '/images/character attack2.png',
+      '/images/character head.png',
+      '/images/character body.png',
+      '/images/character legs.png',
+    ]);
+  });
+});

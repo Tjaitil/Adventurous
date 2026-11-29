@@ -148,6 +148,24 @@
             {{ frozen ? 'Unfreeze DB' : 'Freeze DB' }}
           </UButton>
         </div>
+
+        <div v-else-if="action === 'broken-images'">
+          <p v-if="!brokenImages.length" class="text-xs text-gray-400">
+            No broken images
+          </p>
+          <ul
+            v-else
+            class="max-h-48 space-y-1 overflow-y-auto text-xs text-red-400"
+          >
+            <li
+              v-for="(image, index) in brokenImages"
+              :key="index"
+              class="break-all"
+            >
+              {{ image.gamePieceId ?? 'no id' }} - {{ image.src }}
+            </li>
+          </ul>
+        </div>
       </div>
 
       <button
@@ -155,24 +173,37 @@
         @click="open = !open"
       >
         {{ open ? 'Close Dev' : 'Dev Tools' }}
+        <span
+          v-if="brokenImages.length"
+          role="img"
+          aria-label="Broken images"
+          title="Broken images"
+          class="ml-1 text-yellow-400"
+          >⚠</span
+        >
       </button>
     </div>
   </UApp>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import type { SelectItem } from '@nuxt/ui';
 import { CustomFetchApi } from '@/CustomFetchApi';
+import { brokenImages } from '@/devtools/BrokenImages';
 
 const open = ref(false);
 
-const actions: SelectItem[] = [
+const actions = computed<SelectItem[]>(() => [
   { label: 'Give Item', value: 'give-item' },
   { label: 'Teleport Location', value: 'teleport-location' },
   { label: 'Set UserData', value: 'set-userdata' },
   { label: 'Freeze DB', value: 'freeze' },
-];
+  {
+    label: `Broken Images (${brokenImages.value.length})`,
+    value: 'broken-images',
+  },
+]);
 const action = ref<string | undefined>(undefined);
 
 const itemOptions = ref<SelectItem[]>([]);

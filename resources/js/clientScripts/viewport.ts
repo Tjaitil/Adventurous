@@ -1,5 +1,6 @@
 import type { CanvasSprite } from '../types/CanvasSprite';
 import { AssetPaths } from './ImagePath';
+import { Sprite } from '@/engine/Sprite';
 
 type device = 'mobile' | 'pc';
 
@@ -59,7 +60,7 @@ export const viewport = {
   counter: 0,
   scale: 1,
   zoom: 1.2,
-  worldImage: new Image(3200, 3200),
+  worldImage: new Sprite(3200, 3200),
   width: 0,
   height: 850,
   top: 0,
@@ -153,14 +154,20 @@ export const viewport = {
     this.layer.world.scale(this.zoom, this.zoom);
     this.layer.hud.scale(this.zoom, this.zoom);
   },
-  setImageWorldSrc(currentMap: string) {
+  setImageWorldSrc(currentMap: string): Promise<void> {
     this.worldImage.src = AssetPaths.getImagePath(currentMap + '.png');
+
+    return this.worldImage.load();
   },
   adjustViewport(xbase, ybase) {
     this.playerCanvasX = Math.floor(this.width / 2 - 45);
     this.playerCanvasY = Math.floor(this.height / 2 - 45);
     this.offsetX = xbase - this.playerCanvasX;
     this.offsetY = ybase - this.playerCanvasY;
+  },
+  // drawImage() throws on images in the 'broken' state
+  isDrawable(img: HTMLImageElement): boolean {
+    return !img.complete || img.naturalWidth > 0;
   },
   // Must remain the first draw call of every frame — it is the sole
   // full-canvas clear for the merged world canvas.
@@ -170,6 +177,7 @@ export const viewport = {
     // the full-canvas fillRect below paints the map edges red instead of black.
     this.layer.world.fillStyle = 'black';
     this.layer.world.fillRect(0, 0, this.width, this.height);
+    if (!this.isDrawable(this.worldImage)) return;
     this.layer.world.drawImage(
       this.worldImage,
       this.offsetX + xMovement,
@@ -200,10 +208,9 @@ export const viewport = {
   // spriteX/spriteY here are destination coordinates (5-arg drawImage form) —
   // NOT source-rect coordinates like drawWorldSprite's spriteX/spriteY.
   drawWorldImage(img, spriteX, spriteY, width, height) {
+    if (!this.isDrawable(img)) return;
     try {
-      if (!img.src.includes('/.png')) {
-        this.layer.world.drawImage(img, spriteX, spriteY, width, height);
-      }
+      this.layer.world.drawImage(img, spriteX, spriteY, width, height);
     } catch (error: unknown) {
       throw new Error(
         `Error drawing object ${img.src} on the world layer: ${error instanceof Error ? error.message : String(error)}`,
@@ -212,6 +219,7 @@ export const viewport = {
   },
   // spriteX/spriteY here are source-rect coordinates (9-arg drawImage form).
   drawWorldSprite(img, spriteX, spriteY, sWidth, sHeight, x, y, width, height) {
+    if (!this.isDrawable(img)) return;
     try {
       this.layer.world.drawImage(
         img,

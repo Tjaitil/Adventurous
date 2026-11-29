@@ -119,3 +119,15 @@ describe('BaseStaticGameObject sprite transform', () => {
     expect(getTransformedImageUrl).not.toHaveBeenCalled();
   });
 });
+
+describe('BaseStaticGameObject sprite src', () => {
+  test.each([
+    ['pole.png', '/images/pole.png'],
+    ['pole', '/images/pole'],
+    ['', '/images/'],
+  ])('resolves "%s" to %s', (src, expected) => {
+    const object = new BaseStaticGameObject(makeObject({ src }));
+
+    expect(object.sprite.getAttribute('src')).toBe(expected);
+  });
+});

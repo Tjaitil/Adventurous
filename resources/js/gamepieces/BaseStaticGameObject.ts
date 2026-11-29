@@ -1,5 +1,6 @@
 import viewport from '../clientScripts/viewport';
 import { AssetPaths } from '../clientScripts/ImagePath';
+import { Sprite } from '@/engine/Sprite';
 import { getTransformedImageUrl } from '@/engine/spriteTransform';
 import { GamePieces } from '@/clientScripts/gamePieces';
 import type { SpriteTransform } from '@/engine/spriteTransform';
@@ -13,7 +14,7 @@ import type {
 
 export class BaseStaticGameObject implements GameObject {
   public type: GameObjectType;
-  public sprite: HTMLImageElement;
+  public sprite: Sprite;
   public src: string;
   public drawX: number;
   public drawY: number;
@@ -60,14 +61,11 @@ export class BaseStaticGameObject implements GameObject {
     this.drawY = Math.round((this.yRotated ?? this.y) - viewport.offsetY);
 
     this.noCollision = initObjectData.noCollision;
-    this.sprite = new Image(
+    this.sprite = new Sprite(
       this.widthRotated ?? this.width,
       this.heightRotated ?? this.height,
+      AssetPaths.getImagePath(this.src),
     );
-
-    this.sprite.src = AssetPaths.getImagePath(this.src);
-    // check source for missing format
-    if (!this.sprite.src.includes('.png')) this.sprite.src += '.png';
 
     const rotation = initObjectData.rotation ?? 0;
     const isTransformed =
