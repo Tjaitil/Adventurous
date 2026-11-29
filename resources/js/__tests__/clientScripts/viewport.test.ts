@@ -38,3 +38,15 @@ describe('viewport draw guard', () => {
     expect(drawImage).toHaveBeenCalledTimes(3);
   });
 });
+
+describe('viewport world image', () => {
+  test('sets the map src and returns its load', async () => {
+    const load = vi.fn(() => Promise.resolve());
+    viewport.worldImage = { load } as unknown as typeof viewport.worldImage;
+
+    await viewport.setImageWorldSrc('4.5');
+
+    expect(viewport.worldImage.src).toBe('/images/4.5.png');
+    expect(load).toHaveBeenCalledOnce();
+  });
+});

@@ -158,14 +158,11 @@
             class="max-h-48 space-y-1 overflow-y-auto text-xs text-red-400"
           >
             <li
-              v-for="image in brokenImages"
-              :key="image.src"
+              v-for="(image, index) in brokenImages"
+              :key="index"
               class="break-all"
             >
-              {{ image.src }}
-              <span v-if="image.gamePieceIds.length" class="text-gray-400">
-                (ID: {{ image.gamePieceIds.join(', ') }})
-              </span>
+              {{ image.gamePieceId ?? 'no id' }} - {{ image.src }}
             </li>
           </ul>
         </div>
@@ -178,9 +175,11 @@
         {{ open ? 'Close Dev' : 'Dev Tools' }}
         <span
           v-if="brokenImages.length"
+          role="img"
+          aria-label="Broken images"
           title="Broken images"
-          class="ml-1 rounded bg-red-800 px-1 text-red-200"
-          >{{ brokenImages.length }}</span
+          class="ml-1 text-yellow-400"
+          >⚠</span
         >
       </button>
     </div>

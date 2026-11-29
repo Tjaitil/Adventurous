@@ -52,13 +52,14 @@ export const GamePieces = {
     this.loadDaqloonFightingArea(mapData.daqloon_fighting_areas);
     this.loadStaticPieces(mapData.objects);
     void this.loadSprites([
-      { sprite: viewport.worldImage },
       ...this.player.sprites.map(sprite => ({ sprite, id: this.player.id })),
-      ...this.objects,
+      ...this.objects.filter(
+        object => !this.nonDrawingTypes.includes(object.type),
+      ),
       ...this.daqloon,
     ]);
   },
-  async loadSprites(pieces: { sprite: Sprite; id?: number }[]): Promise<void> {
+  async loadSprites(pieces: { sprite: Sprite; id: number }[]): Promise<void> {
     await Promise.all(
       pieces.map(({ sprite, id }) =>
         sprite.load().catch((error: unknown) => {

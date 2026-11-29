@@ -10,16 +10,14 @@ describe('BrokenImages', () => {
     clearBrokenImages();
   });
 
-  test('lists each broken src once with every game piece id', () => {
-    reportBrokenImage({ src: '/images/nope.png', gamePieceId: 0 });
-    reportBrokenImage({ src: '/images/nope.png', gamePieceId: 7 });
-    reportBrokenImage({ src: '/images/nope.png', gamePieceId: 0 });
-    reportBrokenImage({ src: '/images/nope.png' });
-    reportBrokenImage({ src: '/images/other.png' });
+  test('lists every report in order', () => {
+    const first = { gamePieceId: 0, src: '/images/nope.png' };
+    const second = { src: '/images/other.png' };
 
-    expect(brokenImages.value).toEqual([
-      { src: '/images/nope.png', gamePieceIds: [0, 7] },
-      { src: '/images/other.png', gamePieceIds: [] },
-    ]);
+    reportBrokenImage(first);
+    reportBrokenImage(second);
+    reportBrokenImage(first);
+
+    expect(brokenImages.value).toEqual([first, second, first]);
   });
 });

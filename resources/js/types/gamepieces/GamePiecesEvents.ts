@@ -1,3 +1,3 @@
 export interface GamePiecesEvents {
-  spriteLoadError: [{ src: string; gamePieceId?: number }];
+  spriteLoadError: [{ src: string; gamePieceId: number }];
 }

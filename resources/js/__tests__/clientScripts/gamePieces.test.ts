@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { GamePieces } from '@/clientScripts/gamePieces';
-import viewport from '@/clientScripts/viewport';
 import { Sprite } from '@/engine/Sprite';
 import type { WorldMapData } from '@/types/Advclient';
 
@@ -24,16 +23,20 @@ describe('GamePieces sprite loading', () => {
     await GamePieces.loadSprites([
       { sprite: makeSprite('/images/nope.png', true), id: 4 },
       { sprite: makeSprite('/images/pole.png', false), id: 5 },
-      { sprite: makeSprite('/images/other.png', true) },
+      { sprite: makeSprite('/images/other.png', true), id: 9 },
     ]);
 
     expect(emit.mock.calls).toEqual([
       ['spriteLoadError', { src: '/images/nope.png', gamePieceId: 4 }],
-      ['spriteLoadError', { src: '/images/other.png', gamePieceId: undefined }],
+      ['spriteLoadError', { src: '/images/other.png', gamePieceId: 9 }],
     ]);
   });
 
-  test('loadAssets loads the world image and player sprites', () => {
+  test('loadAssets loads the player and drawn objects', () => {
+    const pole = { type: 'object', id: 1 };
+    const figure = { type: 'figure', id: 739 };
+    GamePieces.objects = [pole, figure] as typeof GamePieces.objects;
+
     vi.spyOn(GamePieces.player, 'load').mockImplementation(() => {});
     vi.spyOn(GamePieces, 'loadDaqloonFightingArea').mockImplementation(
       () => {},
@@ -44,8 +47,9 @@ describe('GamePieces sprite loading', () => {
     GamePieces.loadAssets(0, 0, { objects: [] } as unknown as WorldMapData);
 
     expect(loadSprites).toHaveBeenCalledWith([
-      { sprite: viewport.worldImage },
       ...GamePieces.player.sprites.map(sprite => ({ sprite, id: 0 })),
+      pole,
     ]);
+    GamePieces.objects = [];
   });
 });

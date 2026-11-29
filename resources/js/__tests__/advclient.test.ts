@@ -54,7 +54,7 @@ vi.mock('@/clientScripts/pause', () => ({
 vi.mock('@/clientScripts/viewport', () => ({
   default: {
     zoom: 1.2,
-    setImageWorldSrc: vi.fn(),
+    setImageWorldSrc: vi.fn(() => Promise.resolve()),
     resetHudLayer: vi.fn(),
     drawBackground: vi.fn(),
     adjustViewport: vi.fn(),
@@ -84,6 +84,8 @@ import { Game, initGame } from '@/advclient';
 import { GamePieces } from '@/clientScripts/gamePieces';
 import { controls } from '@/clientScripts/controls';
 import { brokenImages, reportBrokenImage } from '@/devtools/BrokenImages';
+import viewport from '@/clientScripts/viewport';
+import { SpriteLoadError } from '@/engine/Sprite';
 
 const ZOOM = 1.2;
 
@@ -251,6 +253,20 @@ describe('Player movement is blocked when inBuilding or conversation is active',
 });
 
 describe('Game.loadWorld broken images', () => {
+  test('reports a world image which fails to load', async () => {
+    vi.mocked(viewport.setImageWorldSrc).mockRejectedValueOnce(
+      new SpriteLoadError('/images/4.5.png'),
+    );
+
+    Game.loadWorld({
+      data: { current_map: '4.5', map_data: { objects: [] } },
+    } as unknown as Parameters<typeof Game.loadWorld>[0]);
+
+    await vi.waitFor(() => {
+      expect(brokenImages.value).toEqual([{ src: '/images/4.5.png' }]);
+    });
+  });
+
   test('clears images reported on the previous map', () => {
     reportBrokenImage({ src: '/images/nope.png', gamePieceId: 4 });
 
@@ -330,6 +346,13 @@ describe('initGame conversation handlers', () => {
     await initGame(vi.fn());
   });
 
+  test('reports sprite load errors to the dev tools', () => {
+    expect(GamePieces.events.on).toHaveBeenCalledExactlyOnceWith(
+      'spriteLoadError',
+      reportBrokenImage,
+    );
+  });
+
   describe('CONVERSATION_STARTED', () => {
     test('sets conversation state and hides overlay', () => {
       const setGameState = vi.spyOn(Game, 'setGameState');
@@ -398,13 +421,6 @@ describe('Game.setup player respawn', () => {
     });
     expect(GamePieces.player.events.emit).toHaveBeenCalledExactlyOnceWith(
       'respawn',
-    );
-  });
-
-  test('reports sprite load errors to the dev tools', () => {
-    expect(GamePieces.events.on).toHaveBeenCalledExactlyOnceWith(
-      'spriteLoadError',
-      reportBrokenImage,
     );
   });
 

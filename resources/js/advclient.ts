@@ -15,6 +15,7 @@ import { gameEventBus } from './gameEventsBus';
 import { addModuleTester } from './devtools/ModuleTester';
 import { gameQuery } from './gameQuery';
 import { clearBrokenImages, reportBrokenImage } from '@/devtools/BrokenImages';
+import { SpriteLoadError } from '@/engine/Sprite';
 
 export class Game {
   public static properties: GameProperties = {
@@ -164,7 +165,14 @@ export class Game {
     }
 
     clearBrokenImages();
-    viewport.setImageWorldSrc(this.properties.currentMap);
+    void viewport
+      .setImageWorldSrc(this.properties.currentMap)
+      .catch((error: unknown) => {
+        if (!(error instanceof SpriteLoadError)) {
+          throw error;
+        }
+        reportBrokenImage({ src: error.src });
+      });
     this.setWorldData(response.data);
   }
 
@@ -242,8 +250,6 @@ export class Game {
           GamePieces.player.events.emit('respawn');
         }, 2000);
       });
-
-      GamePieces.events.on('spriteLoadError', reportBrokenImage);
 
       GamePieces.loadAssets(
         Game.properties.xbase,
@@ -372,6 +378,8 @@ export const initGame = async (onError: (error: unknown) => void) => {
   gameEventBus.subscribe('UI_CONVERSATION_ENDED', () => {
     pauseManager.resumeGame();
   });
+
+  GamePieces.events.on('spriteLoadError', reportBrokenImage);
 
   await Game.getWorld().then(() => {
     Game.setup();

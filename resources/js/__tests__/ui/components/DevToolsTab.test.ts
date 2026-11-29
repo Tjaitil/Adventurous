@@ -27,23 +27,33 @@ describe('DevToolsTab broken images', () => {
     clearBrokenImages();
   });
 
-  test('shows a count and lists images reported while mounted', async () => {
+  test('shows a warning and lists images reported while mounted', async () => {
     render(DevToolsTab, { global: { stubs } });
     expect(screen.queryByTitle('Broken images')).toBeNull();
 
     reportBrokenImage({ src: '/images/nope.png', gamePieceId: 4 });
     await nextTick();
 
-    expect(screen.getByTitle('Broken images').textContent).toBe('1');
+    expect(screen.getByTitle('Broken images').textContent).toBe('⚠');
 
     await fireEvent.click(screen.getByRole('button', { name: /Dev Tools/ }));
     await fireEvent.update(screen.getByRole('combobox'), 'broken-images');
 
     expect(screen.getByRole('listitem').textContent).toContain(
-      '/images/nope.png',
+      '4 - /images/nope.png',
     );
+  });
 
-    expect(screen.getByRole('listitem').textContent).toContain('(ID: 4)');
+  test('shows "no id" for images without a game piece', async () => {
+    reportBrokenImage({ src: '/images/4.5.png' });
+    render(DevToolsTab, { global: { stubs } });
+
+    await fireEvent.click(screen.getByRole('button', { name: /Dev Tools/ }));
+    await fireEvent.update(screen.getByRole('combobox'), 'broken-images');
+
+    expect(screen.getByRole('listitem').textContent?.trim()).toBe(
+      'no id - /images/4.5.png',
+    );
   });
 
   test('shows an empty state', async () => {

@@ -154,8 +154,10 @@ export const viewport = {
     this.layer.world.scale(this.zoom, this.zoom);
     this.layer.hud.scale(this.zoom, this.zoom);
   },
-  setImageWorldSrc(currentMap: string) {
+  setImageWorldSrc(currentMap: string): Promise<void> {
     this.worldImage.src = AssetPaths.getImagePath(currentMap + '.png');
+
+    return this.worldImage.load();
   },
   adjustViewport(xbase, ybase) {
     this.playerCanvasX = Math.floor(this.width / 2 - 45);
