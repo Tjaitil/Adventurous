@@ -27,6 +27,7 @@ vi.mock('@/clientScripts/gameEventHandler', () => ({
 }));
 vi.mock('@/clientScripts/gamePieces', () => ({
   GamePieces: {
+    events: { on: vi.fn() },
     player: {
       xMovement: 0,
       yMovement: 0,
@@ -53,6 +54,7 @@ vi.mock('@/clientScripts/pause', () => ({
 vi.mock('@/clientScripts/viewport', () => ({
   default: {
     zoom: 1.2,
+    setImageWorldSrc: vi.fn(),
     resetHudLayer: vi.fn(),
     drawBackground: vi.fn(),
     adjustViewport: vi.fn(),
@@ -81,6 +83,7 @@ import { createTestingPinia } from '@pinia/testing';
 import { Game, initGame } from '@/advclient';
 import { GamePieces } from '@/clientScripts/gamePieces';
 import { controls } from '@/clientScripts/controls';
+import { brokenImages, reportBrokenImage } from '@/devtools/BrokenImages';
 
 const ZOOM = 1.2;
 
@@ -247,6 +250,18 @@ describe('Player movement is blocked when inBuilding or conversation is active',
   });
 });
 
+describe('Game.loadWorld broken images', () => {
+  test('clears images reported on the previous map', () => {
+    reportBrokenImage({ src: '/images/nope.png', gamePieceId: 4 });
+
+    Game.loadWorld({
+      data: { current_map: '4.5', map_data: { objects: [] } },
+    } as unknown as Parameters<typeof Game.loadWorld>[0]);
+
+    expect(brokenImages.value).toEqual([]);
+  });
+});
+
 describe('initGame PLAYER_POSITION query', () => {
   beforeEach(() => {
     vi.spyOn(Game, 'getWorld').mockResolvedValue(undefined);
@@ -383,6 +398,13 @@ describe('Game.setup player respawn', () => {
     });
     expect(GamePieces.player.events.emit).toHaveBeenCalledExactlyOnceWith(
       'respawn',
+    );
+  });
+
+  test('reports sprite load errors to the dev tools', () => {
+    expect(GamePieces.events.on).toHaveBeenCalledExactlyOnceWith(
+      'spriteLoadError',
+      reportBrokenImage,
     );
   });
 

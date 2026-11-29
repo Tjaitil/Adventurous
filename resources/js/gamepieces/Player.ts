@@ -10,6 +10,7 @@ import {
   type DirectionBlockedCheck,
 } from './MovingGameObject';
 import { addModuleTester } from '@/devtools/ModuleTester';
+import { Sprite } from '@/engine/Sprite';
 import { gameEventBus } from '@/gameEventsBus';
 
 export class Player extends MovingGameObject implements Drawable {
@@ -33,11 +34,11 @@ export class Player extends MovingGameObject implements Drawable {
   drawX: 0;
   drawY: 0;
   src: '';
-  sprite = new Image(96, 128);
-  headSprite = new Image(32, 224);
-  bodySprite = new Image(32, 224);
-  legsSprite = new Image(32, 224);
-  spriteAttack = new Image(114, 32);
+  sprite: Sprite;
+  headSprite: Sprite;
+  bodySprite: Sprite;
+  legsSprite: Sprite;
+  spriteAttack: Sprite;
   type: 'player';
   visible: true;
   // xTracker and yTracker used for tracking x and y l
@@ -98,14 +99,48 @@ export class Player extends MovingGameObject implements Drawable {
   // Seconds since the last hit (-1 = not hurt). draw() shows the hurt sprite while it runs, then clears it after ANIM_HURT_DURATION.
   hurtTimer = -1;
 
+  constructor() {
+    super();
+    this.sprite = new Sprite(
+      96,
+      128,
+      AssetPaths.getImagePath('character1.png'),
+    );
+    this.spriteAttack = new Sprite(
+      114,
+      32,
+      AssetPaths.getImagePath('character attack2.png'),
+    );
+    this.headSprite = new Sprite(
+      32,
+      224,
+      AssetPaths.getImagePath('character head.png'),
+    );
+    this.bodySprite = new Sprite(
+      32,
+      224,
+      AssetPaths.getImagePath('character body.png'),
+    );
+    this.legsSprite = new Sprite(
+      32,
+      224,
+      AssetPaths.getImagePath('character legs.png'),
+    );
+  }
+
+  get sprites(): Sprite[] {
+    return [
+      this.sprite,
+      this.spriteAttack,
+      this.headSprite,
+      this.bodySprite,
+      this.legsSprite,
+    ];
+  }
+
   setup() {
     // this.setHuntedStatus(false);
     this.draw(0);
-    this.sprite.src = AssetPaths.getImagePath('character1.png');
-    this.spriteAttack.src = AssetPaths.getImagePath('character attack2.png');
-    this.headSprite.src = AssetPaths.getImagePath('character head.png');
-    this.bodySprite.src = AssetPaths.getImagePath('character body.png');
-    this.legsSprite.src = AssetPaths.getImagePath('character legs.png');
     this.diameterUp = this.y;
     this.diameterRight = this.x + this.width - 5;
     this.diameterDown = this.y + 28;

@@ -14,6 +14,7 @@ import { initErrorHandler, reportCatchError } from './base/ErrorHandler';
 import { gameEventBus } from './gameEventsBus';
 import { addModuleTester } from './devtools/ModuleTester';
 import { gameQuery } from './gameQuery';
+import { clearBrokenImages, reportBrokenImage } from '@/devtools/BrokenImages';
 
 export class Game {
   public static properties: GameProperties = {
@@ -162,6 +163,7 @@ export class Game {
       Game.properties.ybase = startPoints[0].y;
     }
 
+    clearBrokenImages();
     viewport.setImageWorldSrc(this.properties.currentMap);
     this.setWorldData(response.data);
   }
@@ -240,6 +242,8 @@ export class Game {
           GamePieces.player.events.emit('respawn');
         }, 2000);
       });
+
+      GamePieces.events.on('spriteLoadError', reportBrokenImage);
 
       GamePieces.loadAssets(
         Game.properties.xbase,
