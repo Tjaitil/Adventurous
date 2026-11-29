@@ -2591,24 +2591,6 @@
       "objects": [
         {
           "height": 32,
-          "id": 1105,
-          "name": "",
-          "properties": [
-            {
-              "name": "src",
-              "type": "string",
-              "value": "broken-test.png"
-            }
-          ],
-          "rotation": 0,
-          "type": "object",
-          "visible": true,
-          "width": 32,
-          "x": 992,
-          "y": 2272
-        },
-        {
-          "height": 32,
           "id": 368,
           "name": "",
           "properties": [
@@ -20697,7 +20679,7 @@
     }
   ],
   "nextlayerid": 10,
-  "nextobjectid": 1106,
+  "nextobjectid": 1105,
   "orientation": "orthogonal",
   "renderorder": "right-down",
   "tiledversion": "1.6.0",
