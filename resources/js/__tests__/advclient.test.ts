@@ -4,7 +4,7 @@ import { describe, expect, beforeEach, vi, test, afterEach } from 'vitest';
 // Game.update returns early when gameState !== 'playing', so only
 // viewport.zoom needs a real value for the delta tests.
 const mocks = vi.hoisted(() => ({
-  hideOverlay: vi.fn<() => void>(),
+  emitEvent: vi.fn(),
   resumeGame: vi.fn<() => void>(),
   subscribe: vi.fn(),
   provide: vi.fn(),
@@ -17,9 +17,6 @@ vi.mock('@/clientScripts/canvasText', () => ({
     loadingAnimationTracker: { start: vi.fn() },
   },
   canvasTextHeader: { setDraw: vi.fn() },
-}));
-vi.mock('@/clientScripts/clientOverlayInterface', () => ({
-  ClientOverlayInterface: { setup: vi.fn(), hide: mocks.hideOverlay },
 }));
 vi.mock('@/clientScripts/controls', () => ({ controls: { setup: vi.fn() } }));
 vi.mock('@/clientScripts/gameEventHandler', () => ({
@@ -67,7 +64,7 @@ vi.mock('@/CustomFetchApi', () => ({
 }));
 // ConversationStore is a real Pinia store — activated per-test via setActivePinia
 vi.mock('@/gameEventsBus', () => ({
-  gameEventBus: { emit: vi.fn(), subscribe: mocks.subscribe },
+  gameEventBus: { emit: mocks.emitEvent, subscribe: mocks.subscribe },
 }));
 vi.mock('@/utilities/formatters', () => ({ formatLocationName: vi.fn() }));
 vi.mock('@/utilities/tabs', () => ({ setUpTabList: vi.fn() }));
@@ -322,7 +319,7 @@ describe('initGame conversation handlers', () => {
       emit('CONVERSATION_STARTED', { displayName: 'Pesr' });
 
       expect(setGameState).toHaveBeenCalledExactlyOnceWith('conversation');
-      expect(mocks.hideOverlay).toHaveBeenCalledOnce();
+      expect(mocks.emitEvent).toHaveBeenCalledWith('CLOSE_BUILDING', null);
     });
   });
 

@@ -37,8 +37,6 @@ const renderClientOverlay = (options: RenderOptions = {}): RenderResult => {
     },
   });
 
-  ClientOverlayInterface.setup();
-
   // Mock only showContent to avoid JSDOM innerText issues
   vi.spyOn(ClientOverlayInterface, 'showContent').mockImplementation(() => {});
 
@@ -409,8 +407,6 @@ describe('ClientOverlayWrapper.vue', () => {
     test('creates tab buttons for multiple content sections', async () => {
       const { container } = renderClientOverlay();
 
-      ClientOverlayInterface.setup();
-
       const htmlContent = `
         <div id="overview">Overview Content</div>
         <div id="details">Details Content</div>
@@ -436,8 +432,6 @@ describe('ClientOverlayWrapper.vue', () => {
     test('tab buttons have correct text from div ids', async () => {
       const { container } = renderClientOverlay();
 
-      ClientOverlayInterface.setup();
-
       const htmlContent = `
         <div id="workers_overview">Workers Overview</div>
         <div id="training_area">Training Area</div>
@@ -461,8 +455,6 @@ describe('ClientOverlayWrapper.vue', () => {
     test('side panel is visible when tabs are created', async () => {
       const { container } = renderClientOverlay();
 
-      ClientOverlayInterface.setup();
-
       const htmlContent = `
         <div id="section_one">Section One</div>
         <div id="section_two">Section Two</div>
@@ -482,8 +474,6 @@ describe('ClientOverlayWrapper.vue', () => {
     test('side panel remains hidden when only one section exists', async () => {
       const { container } = renderClientOverlay();
 
-      ClientOverlayInterface.setup();
-
       const htmlContent = `
         <div id="single_section">Single Section</div>
       `;
@@ -501,8 +491,6 @@ describe('ClientOverlayWrapper.vue', () => {
 
     test('tab buttons receive click event listeners', async () => {
       const { container } = renderClientOverlay();
-
-      ClientOverlayInterface.setup();
 
       const htmlContent = `
         <div id="section_a">Section A</div>
@@ -529,8 +517,6 @@ describe('ClientOverlayWrapper.vue', () => {
     test('tabs are not created when only loading', async () => {
       const { container } = renderClientOverlay();
 
-      ClientOverlayInterface.setup();
-
       gameEventBus.emit('RENDER_BUILDING', {
         loading: true,
       });
@@ -547,8 +533,6 @@ describe('ClientOverlayWrapper.vue', () => {
           ArmoryPage: { template: '<div>Armory Page</div>' },
         },
       });
-
-      ClientOverlayInterface.setup();
 
       gameEventBus.emit('RENDER_BUILDING', {
         building: 'armory',

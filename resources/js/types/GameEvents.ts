@@ -22,6 +22,7 @@ export interface InputHandlerEvents {
       }
     | { building: VuePage }
     | { loading: true };
+  CLOSE_BUILDING: null;
   HUD_BUILDING_PROMPT_UPDATE: {
     buildingName: string | null;
   };

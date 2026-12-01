@@ -1,5 +1,4 @@
 import { loadingCanvas } from './clientScripts/canvasText';
-import { ClientOverlayInterface } from './clientScripts/clientOverlayInterface';
 import { controls } from './clientScripts/controls';
 import { eventHandler } from './clientScripts/gameEventHandler';
 import { GamePieces } from './clientScripts/gamePieces';
@@ -223,8 +222,6 @@ export class Game {
       initErrorHandler();
       setUpTabList();
 
-      ClientOverlayInterface.setup();
-
       viewport.setup({
         hud: document.getElementById('hud_canvas') as HTMLCanvasElement,
         text: document.getElementById('text_canvas') as HTMLCanvasElement,
@@ -362,7 +359,7 @@ export const initGame = async (onError: (error: unknown) => void) => {
 
   gameEventBus.subscribe('CONVERSATION_STARTED', () => {
     Game.setGameState('conversation');
-    ClientOverlayInterface.hide();
+    gameEventBus.emit('CLOSE_BUILDING', null);
   });
 
   gameEventBus.subscribe('UI_CONVERSATION_ENDED', () => {
