@@ -121,19 +121,19 @@ describe('ClientOverlayWrapper.vue', () => {
       });
     });
 
-    test('displays workforcelodge component for workforcelodge Vue page', async () => {
+    test('displays the matching component for other Vue pages, e.g. crops', async () => {
       renderClientOverlay({
         stubs: {
-          WorkforceLodgePage: { template: '<div>Workforce Lodge Page</div>' },
+          CropsPage: { template: '<div>Crops Page</div>' },
         },
       });
 
       gameEventBus.emit('RENDER_BUILDING', {
-        building: 'workforcelodge',
+        building: 'crops',
       });
 
       await waitFor(() => {
-        expect(screen.getByText('Workforce Lodge Page')).toBeInTheDocument();
+        expect(screen.getByText('Crops Page')).toBeInTheDocument();
       });
     });
   });
