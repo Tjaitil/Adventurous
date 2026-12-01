@@ -1,11 +1,15 @@
-import { GamePieces } from './gamePieces';
 import { controls } from './controls';
-import { Game } from '../advclient';
+import type { Game } from '../advclient';
 import viewport from './viewport';
 
+let engine: typeof Game;
+
 export const pauseManager = {
+  setup(gameEngine: typeof Game) {
+    engine = gameEngine;
+  },
   togglePause() {
-    if (Game.properties.gameState === 'playing') {
+    if (engine.properties.gameState === 'playing') {
       this.pauseGame();
     } else {
       this.resumeGame();
@@ -15,7 +19,7 @@ export const pauseManager = {
     if (
       document.getElementById('conversation-container').style.visibility ==
         'visible' ||
-      Game.properties.inBuilding
+      engine.properties.inBuilding
     ) {
       return false;
     }
@@ -24,20 +28,19 @@ export const pauseManager = {
         controls.playerRight ||
         controls.playerDown ||
         controls.playerLeft) &&
-      Game.properties.device == 'pc' &&
-      Game.properties.gameState === 'playing'
+      engine.properties.device == 'pc' &&
+      engine.properties.gameState === 'playing'
     ) {
       return false;
     } else if (
       document.getElementById('control_button').style.top !== '25%' &&
       document.getElementById('control_button').style.display != 'none' &&
-      Game.properties.device == 'mobile' &&
-      Game.properties.gameState === 'playing'
+      engine.properties.device == 'mobile' &&
+      engine.properties.gameState === 'playing'
     ) {
       return false;
     }
-    // updateHunger();
-    if (Game.properties.gameState !== 'loading') {
+    if (engine.properties.gameState !== 'loading') {
       viewport.drawText(
         '72px Bold Serif',
         '#EB7A09',
@@ -55,15 +58,14 @@ export const pauseManager = {
         true,
       );
     }
-    window.cancelAnimationFrame(Game.properties.requestId);
-    Game.properties.requestId = null;
-    Game.setGameState('pause');
+    engine.stop();
+    engine.setGameState('pause');
   },
   resumeGame(first = false) {
-    if (['pause'].includes(Game.properties.gameState)) {
+    if (engine.properties.gameState === 'pause') {
       viewport.resetTextLayer();
     }
-    Game.setGameState('playing');
-    Game.properties.requestId = window.requestAnimationFrame(Game.update);
+    engine.setGameState('playing');
+    engine.start();
   },
 };

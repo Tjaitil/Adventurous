@@ -63,6 +63,15 @@ export class Game {
     this.properties.gameState = state;
   }
 
+  public static start() {
+    this.properties.requestId = window.requestAnimationFrame(this.update);
+  }
+
+  public static stop() {
+    window.cancelAnimationFrame(this.properties.requestId);
+    this.properties.requestId = 0;
+  }
+
   public static async getWorld() {
     this.pauseWorld();
 
@@ -120,7 +129,7 @@ export class Game {
   }
 
   private static pauseWorld() {
-    window.cancelAnimationFrame(Game.properties.requestId);
+    Game.stop();
     Game.setGameState('loading');
 
     GamePieces.player.travel = false;
@@ -221,6 +230,7 @@ export class Game {
   public static setup() {
     try {
       initErrorHandler();
+      pauseManager.setup(Game);
       setUpTabList();
 
       ClientOverlayInterface.setup();
@@ -366,6 +376,7 @@ export const initGame = async (onError: (error: unknown) => void) => {
   });
 
   gameEventBus.subscribe('UI_CONVERSATION_ENDED', () => {
+    Game.setGameState('playing');
     pauseManager.resumeGame();
   });
 
