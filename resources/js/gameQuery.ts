@@ -1,30 +1,30 @@
 import type { GameQueryMap } from '@/types/GameEvents';
 
-type GameQueryName = Extract<keyof GameQueryMap, string>;
+type QueryMap<Q> = { [K in keyof Q]: { result: unknown } };
 
-type GameQueryHandler<K extends GameQueryName> =
-  () => GameQueryMap[K]['result'];
+type GameQueryHandler<
+  Q extends QueryMap<Q>,
+  K extends keyof Q,
+> = () => Q[K]['result'];
 
 /**
  * Module for UI to query game state and register handlers for game-side queries.
  * NOTE: Most likely you can use `gameEventBus` for most game-related events instead of directly querying the game state.
  */
-class GameQuery {
-  private providers: {
-    [K in GameQueryName]?: GameQueryHandler<K>;
-  } = {};
+class GameQuery<Q extends QueryMap<Q>> {
+  private providers: { [K in keyof Q]?: GameQueryHandler<Q, K> } = {};
 
   /**
    * Register the game-side handler for a query. Returns an unregister function.
    *
    * @throws Error if a provider is already registered for the query
    */
-  provide<K extends GameQueryName>(
+  provide<K extends keyof Q>(
     name: K,
-    handler: GameQueryHandler<K>,
+    handler: GameQueryHandler<Q, K>,
   ): () => void {
     if (this.providers[name] !== undefined) {
-      throw new Error(`Query provider already registered: ${name}`);
+      throw new Error(`Query provider already registered: ${String(name)}`);
     }
     this.providers[name] = handler;
 
@@ -38,13 +38,13 @@ class GameQuery {
   /**
    * Throws if no provider is registered for the query.
    */
-  query<K extends GameQueryName>(name: K): GameQueryMap[K]['result'] {
+  query<K extends keyof Q>(name: K): Q[K]['result'] {
     const handler = this.providers[name];
     if (handler === undefined) {
-      throw new Error(`No provider registered for query: ${name}`);
+      throw new Error(`No provider registered for query: ${String(name)}`);
     }
     return handler();
   }
 }
 
-export const gameQuery = new GameQuery();
+export const gameQuery = new GameQuery<GameQueryMap>();
