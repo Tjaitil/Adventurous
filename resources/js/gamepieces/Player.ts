@@ -325,10 +325,6 @@ export class Player extends MovingGameObject implements Drawable {
     if (newPos) {
       this.xpos = this.x + this.xMovement;
       this.ypos = this.y + this.yMovement;
-      // game.properties.xMapMin = this.xpos - 320;
-      // game.properties.xMapMax = this.xpos + 320;
-      // game.properties.yMapMin = this.ypos - 320;
-      // game.properties.yMapMax = this.ypos + 320;
       this.diameterUp = this.ypos + 20;
       this.diameterRight = this.xpos + this.width - 4;
       this.diameterDown = this.ypos + this.height;
