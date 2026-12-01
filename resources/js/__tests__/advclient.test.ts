@@ -49,7 +49,7 @@ vi.mock('@/clientScripts/gamePieces', () => ({
   },
 }));
 vi.mock('@/clientScripts/pause', () => ({
-  pauseManager: { resumeGame: mocks.resumeGame },
+  pauseManager: { resumeGame: mocks.resumeGame, setup: vi.fn() },
 }));
 vi.mock('@/clientScripts/viewport', () => ({
   default: {
