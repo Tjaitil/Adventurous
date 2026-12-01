@@ -230,7 +230,6 @@ export const inputHandler: IInputHandler = {
       return;
     }
     if (!shouldSkipImport(building)) {
-      // stockpileModule.init();
       await import(src + script).then(data => {
         setUpTabList();
         if (typeof this.currentBuildingModule.default === 'function') {
