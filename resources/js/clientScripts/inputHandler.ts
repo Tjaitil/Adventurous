@@ -1,6 +1,5 @@
 import { ModuleTester, addModuleTester } from './../devtools/ModuleTester';
 import { Character } from './../gamepieces/Character';
-import { ClientOverlayInterface } from './clientOverlayInterface';
 import { tutorial } from './tutorial';
 import { itemTitle } from '../utilities/itemTitle';
 import { Game } from '../advclient';
@@ -154,7 +153,7 @@ export const inputHandler: IInputHandler = {
       return;
     }
 
-    ClientOverlayInterface.loadingScreen();
+    gameEventBus.emit('RENDER_BUILDING', { loading: true });
     let response:
       | string
       | ReturnType<typeof buildingDataPreloader.getBuildingCache>;
