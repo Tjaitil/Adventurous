@@ -1,4 +1,3 @@
-import { gameEventBus } from '@/gameEventsBus';
 import { Game } from '../advclient';
 import merchant from '../buildingScripts/merchant';
 import { selectItemEvent } from '../ItemSelector';
@@ -31,14 +30,6 @@ export class ClientOverlayInterface {
     )[0] as HTMLElement;
     this.interfaceExitButton.addEventListener('click', () => {
       this.hide();
-    });
-  }
-
-  public static loadingScreen() {
-    document.getElementById('loading_message')?.classList.remove('hidden');
-
-    gameEventBus.emit('RENDER_BUILDING', {
-      loading: true,
     });
   }
 
