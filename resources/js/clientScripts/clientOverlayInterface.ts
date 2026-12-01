@@ -1,32 +1,38 @@
 /* eslint-disable @typescript-eslint/no-deprecated */
 import { gameEventBus } from '@/gameEventsBus';
+import { Game } from '../advclient';
+import merchant from '../buildingScripts/merchant';
 import { selectItemEvent } from '../ItemSelector';
 import { itemTitle } from '../utilities/itemTitle';
 import { jsUcWords } from '../utilities/uppercase';
+import { inputHandler } from './inputHandler';
 import viewport from './viewport';
 
 export class ClientOverlayInterface {
-  public static activeButton: string | null = null;
+  public static shadowContainer: HTMLElement | null = null;
+  public static outerContainer: HTMLElement | null = null;
+  public static wrapper: HTMLElement | null = null;
+  public static wrapperInner: HTMLElement | null = null;
+  public static sidePanel: HTMLElement | null = null;
+  public static activeButton: HTMLElement | null = null;
+  public static interfaceExitButton: HTMLElement | null = null;
   private static interfacePageTitle = '';
 
-  public static get shadowContainer(): HTMLElement | null {
-    return document.getElementById('news');
-  }
+  public static setup() {
+    this.shadowContainer = document.getElementById('news');
+    this.outerContainer = document.getElementById('news_content');
+    this.wrapper = document.getElementById('news_content_main_content');
+    this.sidePanel = document.getElementById('news_content_side_panel');
+    this.wrapperInner = document.getElementById(
+      'news_content_main_content_inner',
+    );
 
-  public static get outerContainer(): HTMLElement | null {
-    return document.getElementById('news_content');
-  }
-
-  public static get wrapper(): HTMLElement | null {
-    return document.getElementById('news_content_main_content');
-  }
-
-  public static get wrapperInner(): HTMLElement | null {
-    return document.getElementById('news_content_main_content_inner');
-  }
-
-  public static get sidePanel(): HTMLElement | null {
-    return document.getElementById('news_content_side_panel');
+    this.interfaceExitButton = this.outerContainer.querySelectorAll(
+      '.cont_exit',
+    )[0] as HTMLElement;
+    this.interfaceExitButton.addEventListener('click', () => {
+      this.hide();
+    });
   }
 
   /** @deprecated Overlay is owned by ClientOverlayWrapper.vue */
@@ -56,11 +62,43 @@ export class ClientOverlayInterface {
     }
   }
 
+  public static hide() {
+    if (this.interfacePageTitle !== undefined) {
+      switch (this.interfacePageTitle) {
+        case 'merchant':
+          merchant.updateStockCountdown(false, true);
+          break;
+        case 'tavern':
+          // TODO: Fix this
+          // let figures = document.getElementById("inventory").querySelectorAll("figure");
+          // figures.forEach((element) => element.removeEventListener("click", getHealingAmount));
+          break;
+        default:
+          break;
+      }
+    }
+    if (inputHandler.currentBuildingModule) {
+      if (inputHandler.currentBuildingModule.default?.onClose) {
+        inputHandler.currentBuildingModule.default.onClose();
+      } else if (inputHandler.currentBuildingModule?.onClose) {
+        inputHandler.currentBuildingModule.onClose();
+      }
+    }
+
+    if (typeof Game.properties.inBuilding !== 'undefined') {
+      Game.properties.inBuilding = false;
+    }
+  }
+
   /** @deprecated Overlay is owned by ClientOverlayWrapper.vue */
   public static createSidePanelTabs() {
     if (this.sidePanel?.classList.contains('hidden')) {
       this.sidePanel.classList.remove('hidden');
     }
+
+    this.wrapperInner = document.getElementById(
+      'news_content_main_content_inner',
+    );
 
     this.sidePanel.innerHTML = '';
     const divChildren = this.wrapperInner.children;

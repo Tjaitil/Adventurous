@@ -40,9 +40,11 @@
 </template>
 
 <script setup lang="ts">
+/* eslint-disable @typescript-eslint/no-deprecated */
 import { gameEventBus } from '@/gameEventsBus';
 import {
   computed,
+  onMounted,
   onUnmounted,
   ref,
   shallowRef,
@@ -52,8 +54,6 @@ import {
 } from 'vue';
 import ArmoryPage from '../buildings/ArmoryPage.vue';
 import { ClientOverlayInterface } from '@/clientScripts/clientOverlayInterface';
-import { Game } from '@/advclient';
-import { inputHandler } from '@/clientScripts/inputHandler';
 import { buildingDataPreloader } from '@/ui/services/buildingDataPreloader';
 import StockpilePage from '../buildings/StockpilePage.vue';
 import WorkforceLodgePage from '../buildings/WorkforceLodgePage.vue';
@@ -79,10 +79,8 @@ const externalRendering = ref(false);
 watch(externalContent, () => {
   if (externalContent.value && externalRendering.value) {
     void nextTick().then(() => {
-      /* eslint-disable @typescript-eslint/no-deprecated */
       ClientOverlayInterface.createSidePanelTabs();
       ClientOverlayInterface.adjustWrapperHeight();
-      /* eslint-enable @typescript-eslint/no-deprecated */
     });
   }
 });
@@ -129,7 +127,12 @@ const unsubRenderBuilding = gameEventBus.subscribe('RENDER_BUILDING', obj => {
 });
 
 const unsubCloseBuilding = gameEventBus.subscribe('CLOSE_BUILDING', () => {
+  ClientOverlayInterface.hide();
   internalClose();
+});
+
+onMounted(() => {
+  ClientOverlayInterface.setup();
 });
 
 onUnmounted(() => {
@@ -138,16 +141,6 @@ onUnmounted(() => {
 });
 
 const internalClose = () => {
-  const buildingModule = inputHandler.currentBuildingModule;
-  if (buildingModule?.default?.onClose) {
-    buildingModule.default.onClose();
-  } else if (buildingModule?.onClose) {
-    buildingModule.onClose();
-  }
-  if (typeof Game.properties.inBuilding !== 'undefined') {
-    Game.properties.inBuilding = false;
-  }
-
   isOpen.value = false;
   externalContent.value = null;
   internalComponent.value = null;
