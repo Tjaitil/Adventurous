@@ -4,7 +4,7 @@ export interface CropResource {
   time: number;
   experience: number;
   seed_required: number;
-  seed: string;
+  seed_item: string;
   location: string;
   min_crop_count: number;
   max_crop_count: number;
