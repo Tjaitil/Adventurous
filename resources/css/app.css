@@ -31,6 +31,7 @@
 
   --item-wrapper-size: 4rem;
   --item-img-size: 3rem;
+  --item-img-size-sm: 2rem;
 }
 
 @theme static {
