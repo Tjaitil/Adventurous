@@ -20,7 +20,9 @@
         :alt="t('game item')"
         :class="[
           'item-image mx-auto align-middle',
-          size === 'sm' ? 'h-8 w-8' : 'h-(--item-img-size) w-(--item-img-size)',
+          size === 'sm'
+            ? 'h-(--item-img-size-sm) w-(--item-img-size-sm)'
+            : 'h-(--item-img-size) w-(--item-img-size)',
         ]"
       />
     </figure>

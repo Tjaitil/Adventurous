@@ -15,13 +15,16 @@ describe('BaseItem size', () => {
     renderItem();
     const image = screen.getByRole('img', { name: /game item/i });
     expect(image).toHaveClass('h-(--item-img-size)');
-    expect(image).not.toHaveClass('h-8');
+    expect(image).not.toHaveClass('h-(--item-img-size-sm)');
   });
 
   test('applies sm size', () => {
     renderItem({ size: 'sm' });
     const image = screen.getByRole('img', { name: /game item/i });
-    expect(image).toHaveClass('h-8', 'w-8');
+    expect(image).toHaveClass(
+      'h-(--item-img-size-sm)',
+      'w-(--item-img-size-sm)',
+    );
     expect(image.closest('.item')).toHaveClass('h-9', 'w-9');
   });
 });
