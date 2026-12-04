@@ -1,8 +1,13 @@
 <template>
   <component
     :is="isIneractive ? 'button' : 'div'"
-    :class="['item group', { 'u-focus-ring': showFocusStyle && isIneractive }]"
-    class="relative flex h-(--item-wrapper-size) w-(--item-wrapper-size) items-center justify-center"
+    :class="[
+      'item group relative flex items-center justify-center',
+      size === 'sm'
+        ? 'h-9 w-9'
+        : 'h-(--item-wrapper-size) w-(--item-wrapper-size)',
+      { 'u-focus-ring': showFocusStyle && isIneractive },
+    ]"
     data-scoped-styled="true"
   >
     <figure
@@ -13,7 +18,12 @@
       <img
         :src="'/images/' + item + '.png'"
         :alt="t('game item')"
-        class="item-image mx-auto h-(--item-img-size) w-(--item-img-size) align-middle"
+        :class="[
+          'item-image mx-auto align-middle',
+          size === 'sm'
+            ? 'h-(--item-img-size-sm) w-(--item-img-size-sm)'
+            : 'h-(--item-img-size) w-(--item-img-size)',
+        ]"
       />
     </figure>
     <span
@@ -58,6 +68,7 @@ interface Props {
   showAmount?: boolean;
   showFocusStyle?: boolean;
   isIneractive?: boolean;
+  size?: 'sm' | 'base';
 }
 
 const { t } = useI18n();
@@ -69,6 +80,7 @@ const {
   amount = undefined,
   showFocusStyle = true,
   isIneractive = true,
+  size = 'base',
 } = defineProps<Props>();
 
 watch(
