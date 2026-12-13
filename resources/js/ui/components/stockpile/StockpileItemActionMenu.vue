@@ -47,7 +47,7 @@
           type="number"
           min="1"
           :placeholder="menuCustomLabel"
-          @keydown.stop
+          @keydown="handleInputKeydown"
           @keydown.enter.stop="handleCustomAmountEnter"
         />
       </li>
@@ -131,6 +131,13 @@ const handleKeydown = (e: KeyboardEvent) => {
   }
 };
 
+/** Keep keys from the game controls, but let Escape close the menu. */
+const handleInputKeydown = (e: KeyboardEvent) => {
+  if (e.key !== 'Escape') {
+    e.stopPropagation();
+  }
+};
+
 const onSelect = (amount: number | 'all' | 'x') => {
   if (amount === 'x') {
     showCustomAmountInput.value = true;
@@ -157,6 +164,8 @@ stockpileStore.$subscribe((mutation, state) => {
     void nextTick(() => {
       menuItemEls.value?.[0]?.focus();
     });
+  } else {
+    resetMenu();
   }
 });
 
