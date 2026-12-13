@@ -17,15 +17,11 @@ Body follows `.github/PULL_REQUEST_TEMPLATE.md`. `gh stack submit --auto` and `g
 Always use worktrunk via `wt` cli tool if available for managing worktrees.
 
 ### Stacks
-Use stacked PRs (`gh stack`, see `gh-stack` skill) whenever work needs dependent PRs, including a prerequisite found mid-task. Unrelated changes: separate branches.
+Use stacked PRs (`gh stack`, see `gh-stack` skill) whenever work needs dependent PRs, including a prerequisite found mid-task. One worktree per stack. Unrelated changes: separate branches.
 
 - One concern/commit type per PR; branch `<type>/<kebab-desc>`, type matching PR title
 - Propose layer list, get approval before writing code or creating branches
 - Each layer includes own tests; no new failures vs the layer below
-- New stack, one worktree: `wt switch --create <bottom>`, `gh stack init <bottom>`, `gh stack add <branch>` per layer
-- Prerequisite mid-task: same worktree; `gh stack init <prereq> <current>`, commit to `<prereq>`, `gh stack rebase`
-- Existing branches/PRs: `gh stack link <bottom> ... <top>` (pushes, opens missing PRs, no rebase), then `gh stack checkout <branch>` for local tracking
-- Lower-layer changes: commit in the owning layer, then `gh stack rebase --upstack`
 
 ## Local Dev & Browser Testing
 
