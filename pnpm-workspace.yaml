@@ -1,5 +1,7 @@
 overrides:
   esbuild: ^0.28.1
+  glob@13: ^14.0.6
+  minimatch@10: ^11.0.8
   typescript: npm:typescript-native-bridge@6.0.3-bridge.7.tsgo.7.0.2
 allowBuilds:
   esbuild: true
