@@ -4,7 +4,7 @@
     "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
     "This file is @generated automatically"
   ],
-  "content-hash": "63310f350b7e8986fe6e338fbe25d284",
+  "content-hash": "8d1576ca8c771a88b59a92c8804c0086",
   "packages": [
     {
       "name": "brick/math",
@@ -11203,66 +11203,6 @@
         }
       ],
       "time": "2025-12-08T11:19:18+00:00"
-    },
-    {
-      "name": "timacdonald/log-fake",
-      "version": "v2.4.2",
-      "source": {
-        "type": "git",
-        "url": "https://github.com/timacdonald/log-fake.git",
-        "reference": "c2caae39dbc18d27fc4b8833412dd9eeab32f940"
-      },
-      "dist": {
-        "type": "zip",
-        "url": "https://api.github.com/repos/timacdonald/log-fake/zipball/c2caae39dbc18d27fc4b8833412dd9eeab32f940",
-        "reference": "c2caae39dbc18d27fc4b8833412dd9eeab32f940",
-        "shasum": ""
-      },
-      "require": {
-        "illuminate/collections": "^11.0 || ^12.0 || ^13.0",
-        "illuminate/contracts": "^11.0 || ^12.0 || ^13.0",
-        "illuminate/log": "^11.0 || ^12.0 || ^13.0",
-        "illuminate/support": "^11.0 || ^12.0 || ^13.0",
-        "php": "^8.2",
-        "phpunit/phpunit": "^10.0 || ^11.0 || ^12.0 || ^13.0",
-        "psr/log": "^1.0 || ^2.0 || ^3.0",
-        "symfony/var-dumper": "^7.0"
-      },
-      "require-dev": {
-        "illuminate/config": "^11.0 || ^12.0 || ^13.0",
-        "illuminate/container": "^11.0 || ^12.0 || ^13.0",
-        "timacdonald/callable-fake": "^1.0"
-      },
-      "type": "library",
-      "autoload": {
-        "psr-4": {
-          "TiMacDonald\\Log\\": "src"
-        }
-      },
-      "notification-url": "https://packagist.org/downloads/",
-      "license": [
-        "MIT"
-      ],
-      "authors": [
-        {
-          "name": "Tim MacDonald",
-          "email": "hello@timacdonald.me",
-          "homepage": "https://timacdonald.me"
-        }
-      ],
-      "description": "A drop in fake logger for testing with the Laravel framework.",
-      "keywords": [
-        "fake",
-        "laravel",
-        "log",
-        "logger",
-        "testing"
-      ],
-      "support": {
-        "issues": "https://github.com/timacdonald/log-fake/issues",
-        "source": "https://github.com/timacdonald/log-fake/tree/v2.4.2"
-      },
-      "time": "2026-03-19T22:05:27+00:00"
     }
   ],
   "aliases": [],
