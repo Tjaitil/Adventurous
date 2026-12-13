@@ -132,7 +132,7 @@ const handleKeydown = (e: KeyboardEvent) => {
 };
 
 const handleInputKeydown = (e: KeyboardEvent) => {
-  // Keep keys from the game controls, but let Escape close the menu
+  // Let escape keydown close the menu
   if (e.key !== 'Escape') {
     e.stopPropagation();
   }
