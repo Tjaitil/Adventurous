@@ -11,31 +11,17 @@ For multi-step plans, divide them into multiple phases with different headings. 
 ## Git Workflow
 
 ### PRs
-Body follows `.github/PULL_REQUEST_TEMPLATE.md`. `gh stack submit --auto` autogenerates bodies: fix with `gh pr edit`.
+Body follows `.github/PULL_REQUEST_TEMPLATE.md`. `gh stack submit --auto` and `gh stack link` autogenerate bodies: fix with `gh pr edit`.
 
 ### Worktrees
 Always use worktrunk via `wt` cli tool if available for managing worktrees.
 
 ### Stacks
-Use `gh stack` (see `gh-stack` skill).
+Use stacked PRs (`gh stack`, see `gh-stack` skill) whenever work needs dependent PRs, including a prerequisite found mid-task. One worktree per stack. Unrelated changes: separate branches.
 
-**When:** suggest a stack before writing code if:
-
-- changes need more than one commit type (`build`, `refactor`, `feat`, `fix`...)
-- parts can be reviewed/merged independently, each depending on the one below
-- preparatory refactor precedes a feature
-
-Unrelated changes: separate branches, not a stack.
-
-**Layers:**
-
-- Each layer includes own tests, passes alone
-- One concern, one PR; branch `<type>/<kebab-desc>`, type matching PR title
-- Propose layer list, get approval, then implement
-
-**Worktrees:** one per stack: `wt switch --create <bottom>`, `gh stack init <bottom>`, then `gh stack add <branch>` per layer.
-
-**Editing:** commit in the layer owning the change, then `gh stack rebase --upstack`.
+- One concern/commit type per PR; branch `<type>/<kebab-desc>`, type matching PR title
+- Propose layer list, get approval before writing code or creating branches
+- Each layer includes own tests; no new failures vs the layer below
 
 ## Local Dev & Browser Testing
 
