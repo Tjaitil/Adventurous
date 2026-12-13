@@ -8,6 +8,41 @@ In all my interactions and plans be extremely concicse. Sacrifice grammar for th
 
 For multi-step plans, divide them into multiple phases with different headings. That way I can describe whicih phases to implement at a time so we don't have to implement everything at once.
 
+## Git Workflow
+
+### PRs
+Body follows `.github/PULL_REQUEST_TEMPLATE.md`. `gh stack submit --auto` autogenerates bodies: fix with `gh pr edit`.
+
+### Worktrees
+Always use worktrunk via `wt` cli tool if available for managing worktrees.
+
+### Stacks
+Use `gh stack` (see `gh-stack` skill).
+
+**When:** suggest a stack before writing code if:
+
+- changes need more than one commit type (`build`, `refactor`, `feat`, `fix`...)
+- parts can be reviewed/merged independently, each depending on the one below
+- preparatory refactor precedes a feature
+
+Unrelated changes: separate branches, not a stack.
+
+**Layers:**
+
+- Each layer includes own tests, passes alone
+- One concern, one PR; branch `<type>/<kebab-desc>`, type matching PR title
+- Propose layer list, get approval, then implement
+
+**Worktrees:** one per stack: `wt switch --create <bottom>`, `gh stack init <bottom>`, then `gh stack add <branch>` per layer.
+
+**Editing:** commit in the layer owning the change, then `gh stack rebase --upstack`.
+
+## Local Dev & Browser Testing
+
+- **Demo user**: username/password in `database/seeders/UserSeeder.php`.
+- **Console modules** (dev only): `window.modules` exposes e.g. `inputHandler`, `Game`, `CustomFetchApi`.
+- **Load building**: `window.modules.inputHandler.fetchBuilding('<building-name>')` (names: `BuildingName` in `resources/js/types/Building.ts`).
+
 ## Build/Lint/Test Commands
 
 ### PHP/Laravel Commands
