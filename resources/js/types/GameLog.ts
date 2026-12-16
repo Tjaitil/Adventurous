@@ -8,11 +8,11 @@ export type ParsedGameLog = Pick<GameLog, 'timestamp' | 'type'> & {
   message: string | string[];
 };
 
-export enum GameLogTypes {
-  INFO = 'info',
-  ERROR = 'error',
-  WARNING = 'warning',
-  SUCCESS = 'success',
-}
+export const GameLogTypes = {
+  INFO: 'info',
+  ERROR: 'error',
+  WARNING: 'warning',
+  SUCCESS: 'success',
+} as const;
 
-export type GameLogType = `${GameLogTypes}`;
+export type GameLogType = (typeof GameLogTypes)[keyof typeof GameLogTypes];

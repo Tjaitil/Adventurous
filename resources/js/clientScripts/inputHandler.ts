@@ -5,7 +5,7 @@ import { itemTitle } from '../utilities/itemTitle';
 import { Game } from '../advclient';
 import { GameLogger } from '../utilities/GameLogger';
 import type { BuildingName } from '@/types/Building';
-import { isVuePage } from '@/types/Building';
+import { Buildings, isVuePage } from '@/types/Building';
 import { GamePieces } from './gamePieces';
 import { Building } from '../gamepieces/Building';
 import { setUpTabList } from '../utilities/tabs';
@@ -20,20 +20,6 @@ import archeryShopModule from '../buildingScripts/archeryshop';
 import { gameEventBus } from '@/gameEventsBus';
 import { buildingDataPreloader } from '@/ui/services/buildingDataPreloader';
 import { reportError } from '@/ui/errorReporting';
-
-export enum Buildings {
-  BAKERY = 'bakery',
-  TRAVELBUREAU = 'travelbureau',
-  STOCKPILE = 'stockpile',
-  MINE = 'mine',
-  CROPS = 'crops',
-  ZINSSTORE = 'zinsstore',
-  MERCHANT = 'merchant',
-  WORKFORCELODGE = 'workforcelodge',
-  SMITHY = 'smithy',
-  ARCHERYSHOP = 'archeryshop',
-  ARMORY = 'armory',
-}
 
 function shouldSkipImport(building: string) {
   return [

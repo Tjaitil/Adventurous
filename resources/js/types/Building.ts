@@ -21,26 +21,26 @@ type BuildingModuleMapping = {
   armory: null;
 };
 
-export enum Buildings {
-  BAKERY = 'bakery',
-  TRAVELBUREAU = 'travelbureau',
-  STOCKPILE = 'stockpile',
-  MINE = 'mine',
-  CROPS = 'crops',
-  ZINSSTORE = 'zinsstore',
-  MERCHANT = 'merchant',
-  WORKFORCELODGE = 'workforcelodge',
-  SMITHY = 'smithy',
-  ARCHERYSHOP = 'archeryshop',
-  ARMORY = 'armory',
-}
+export const Buildings = {
+  BAKERY: 'bakery',
+  TRAVELBUREAU: 'travelbureau',
+  STOCKPILE: 'stockpile',
+  MINE: 'mine',
+  CROPS: 'crops',
+  ZINSSTORE: 'zinsstore',
+  MERCHANT: 'merchant',
+  WORKFORCELODGE: 'workforcelodge',
+  SMITHY: 'smithy',
+  ARCHERYSHOP: 'archeryshop',
+  ARMORY: 'armory',
+} as const;
+
+export type Buildings = (typeof Buildings)[keyof typeof Buildings];
 
 export type BuildingName = keyof BuildingModuleMapping;
 
 export type VuePage = 'armory' | 'stockpile' | 'workforcelodge';
 
 export function isVuePage(page: BuildingName): page is VuePage {
-  return (
-    page === 'armory' || page === 'stockpile' || page === 'workforcelodge'
-  );
+  return page === 'armory' || page === 'stockpile' || page === 'workforcelodge';
 }
