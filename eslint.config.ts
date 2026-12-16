@@ -39,6 +39,8 @@ export default defineConfigWithVueTs(
       ],
       'prettier/prettier': ['off'],
       '@typescript-eslint/no-confusing-void-expression': 'off',
+      // Very slow with type info
+      '@typescript-eslint/no-unsafe-enum-assignment': 'off',
     },
   },
 
