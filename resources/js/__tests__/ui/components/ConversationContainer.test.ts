@@ -278,6 +278,72 @@ describe('ConversationContainer.vue', () => {
   });
 });
 
+describe('Closing the conversation', () => {
+  const openConversation = async () => {
+    vi.spyOn(CustomFetchApi, 'post').mockResolvedValue({
+      data: {
+        conversation_segment: {
+          index: 'kps',
+          options: [{ id: 1, text: 'Option 1', person: 'player' }],
+        },
+      },
+    });
+    const { container } = render(ConversationContainer, {
+      global: {
+        plugins: [createTestingPinia({ stubActions: false, createSpy: vi.fn })],
+      },
+    });
+    container.insertAdjacentHTML(
+      'beforeend',
+      '<canvas id="game_canvas" tabindex="-1"></canvas>',
+    );
+    useConversationStore().triggerLoadConversation('Pesr');
+    await waitFor(() => {
+      expect(screen.getByText('Option 1')).toBeInTheDocument();
+    });
+
+    return container.querySelector('#conversation-container');
+  };
+
+  test.each(['escape', 'exit button'])(
+    'closes with %s and focuses the game canvas',
+    async method => {
+      const conversation = await openConversation();
+
+      if (method === 'escape') {
+        await fireEvent.keyDown(document.body, { key: 'Escape' });
+      } else {
+        await fireEvent.click(screen.getByAltText('exit symbol'));
+      }
+
+      expect(conversation).toHaveClass('invisible');
+      expect(document.getElementById('game_canvas')).toHaveFocus();
+      expect(endedListener).toHaveBeenCalled();
+    },
+  );
+
+  test('stays open while a menu handles escape', async () => {
+    const conversation = await openConversation();
+    conversation?.insertAdjacentHTML('beforeend', '<div role="menu"></div>');
+
+    await fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    expect(conversation).not.toHaveClass('invisible');
+  });
+
+  test('ignores escape when not open', async () => {
+    render(ConversationContainer, {
+      global: {
+        plugins: [createTestingPinia({ createSpy: vi.fn })],
+      },
+    });
+
+    await fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    expect(endedListener).not.toHaveBeenCalled();
+  });
+});
+
 describe('Pesr Conversation test', () => {
   test.for([
     'Golbak',
