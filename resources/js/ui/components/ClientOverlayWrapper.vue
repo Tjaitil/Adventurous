@@ -55,6 +55,8 @@ import { ClientOverlayInterface } from '@/clientScripts/clientOverlayInterface';
 import { buildingDataPreloader } from '@/ui/services/buildingDataPreloader';
 import StockpilePage from '../buildings/StockpilePage.vue';
 import WorkforceLodgePage from '../buildings/WorkforceLodgePage.vue';
+import { focusGameCanvas } from '../composables/focusGameCanvas';
+import { useEscapeToClose } from '../composables/useEscapeToClose';
 
 const isOpen = ref(false);
 const loadingElement = useTemplateRef('loadingIcon');
@@ -132,7 +134,13 @@ const internalClose = () => {
   isOpen.value = false;
   externalContent.value = null;
   internalComponent.value = null;
+  focusGameCanvas();
 };
+
+useEscapeToClose(isOpen, () => {
+  internalClose();
+  ClientOverlayInterface.hide();
+});
 </script>
 
 <style>

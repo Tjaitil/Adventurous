@@ -1,12 +1,6 @@
 import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
-import type {
-  RenderResult} from '@testing-library/vue';
-import {
-  render,
-  screen,
-  waitFor,
-  fireEvent
-} from '@testing-library/vue';
+import type { RenderResult } from '@testing-library/vue';
+import { render, screen, waitFor, fireEvent } from '@testing-library/vue';
 import { createPinia } from 'pinia';
 import '@testing-library/jest-dom/vitest';
 import ClientOverlayWrapper from '@/ui/components/ClientOverlayWrapper.vue';
@@ -297,6 +291,83 @@ describe('ClientOverlayWrapper.vue', () => {
 
       const exitButton = container.querySelector('.cont_exit');
       expect(exitButton).toBeInTheDocument();
+    });
+  });
+
+  describe('Escape Key', () => {
+    const openOverlay = async (): Promise<HTMLElement> => {
+      const { container } = renderClientOverlay();
+      gameEventBus.emit('RENDER_BUILDING', {
+        building: 'workforcelodge',
+        content: '<div id="test-div">Content</div>',
+      });
+      await waitFor(() => {
+        expect(container.querySelector('#test-div')).toBeInTheDocument();
+      });
+      return container as HTMLElement;
+    };
+
+    test('closes the overlay', async () => {
+      const container = await openOverlay();
+      const hide = vi.spyOn(ClientOverlayInterface, 'hide');
+
+      await fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(container.querySelector('#test-div')).not.toBeInTheDocument();
+      expect(hide).toHaveBeenCalledOnce();
+    });
+
+    test.each([
+      '<div role="combobox" aria-expanded="true"></div>',
+      '<div role="menu"></div>',
+      '<div role="dialog"></div>',
+    ])('stays open when %s handles escape', async owner => {
+      const container = await openOverlay();
+      document.body.insertAdjacentHTML('beforeend', owner);
+
+      await fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(container.querySelector('#test-div')).toBeInTheDocument();
+    });
+
+    test.each(['escape', 'close button'])(
+      'focuses the game canvas after closing with %s',
+      async method => {
+        await openOverlay();
+        document.body.insertAdjacentHTML(
+          'beforeend',
+          '<canvas id="game_canvas" tabindex="-1"></canvas>',
+        );
+
+        if (method === 'escape') {
+          await fireEvent.keyDown(document.body, { key: 'Escape' });
+        } else {
+          await fireEvent.click(screen.getByAltText('Close icon'));
+        }
+
+        expect(document.getElementById('game_canvas')).toHaveFocus();
+      },
+    );
+
+    test('closes when a combobox is collapsed', async () => {
+      const container = await openOverlay();
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<div role="combobox" aria-expanded="false"></div>',
+      );
+
+      await fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(container.querySelector('#test-div')).not.toBeInTheDocument();
+    });
+
+    test('does nothing while overlay is closed', async () => {
+      renderClientOverlay();
+      const hide = vi.spyOn(ClientOverlayInterface, 'hide');
+
+      await fireEvent.keyDown(document.body, { key: 'Escape' });
+
+      expect(hide).not.toHaveBeenCalled();
     });
   });
 
