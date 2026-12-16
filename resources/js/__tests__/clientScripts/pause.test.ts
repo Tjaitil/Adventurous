@@ -51,8 +51,7 @@ describe('pauseManager', () => {
       playerLeft: false,
     });
     document.body.innerHTML =
-      '<div id="conversation-container" style="visibility: hidden"></div>' +
-      '<div id="control_button"></div>';
+      '<div id="conversation-container" style="visibility: hidden"></div>';
   });
 
   const setup = (properties: Partial<typeof Game.properties> = {}) => {
@@ -90,8 +89,7 @@ describe('pauseManager', () => {
   test('pauseGame is ignored during a conversation', () => {
     const engine = setup();
     document.body.innerHTML =
-      '<div id="conversation-container" style="visibility: visible"></div>' +
-      '<div id="control_button"></div>';
+      '<div id="conversation-container" style="visibility: visible"></div>';
 
     expect(pauseManager.pauseGame()).toBe(false);
     expect(engine.stop).not.toHaveBeenCalled();
@@ -103,6 +101,14 @@ describe('pauseManager', () => {
 
     expect(pauseManager.pauseGame()).toBe(false);
     expect(engine.stop).not.toHaveBeenCalled();
+  });
+
+  test('pauseGame pauses on mobile', () => {
+    const engine = setup({ device: 'mobile' });
+
+    pauseManager.pauseGame();
+
+    expect(engine.stop).toHaveBeenCalledOnce();
   });
 
   test('resumeGame from pause clears text layer, sets playing and starts', () => {
