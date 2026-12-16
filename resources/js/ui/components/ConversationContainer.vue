@@ -43,6 +43,8 @@ import type {
   conversationSegmentResponse,
 } from '@/types/Conversation';
 import ConversationBody from './conversation/ConversationBody.vue';
+import { focusGameCanvas } from '../composables/focusGameCanvas';
+import { useEscapeToClose } from '../composables/useEscapeToClose';
 
 const showButton = ref(false);
 
@@ -161,7 +163,12 @@ const endConversation = () => {
   gameEventBus.emit('UI_CONVERSATION_ENDED', null);
 
   setButtonVisibility(false);
+  focusGameCanvas();
 };
+
+useEscapeToClose(showConversationContainer, () => {
+  store.isActive = false;
+});
 
 let subscribers: Array<() => void> = [];
 
