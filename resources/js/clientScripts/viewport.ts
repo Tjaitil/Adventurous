@@ -2,8 +2,6 @@ import type { CanvasSprite } from '../types/CanvasSprite';
 import { AssetPaths } from './ImagePath';
 import { Sprite } from '@/engine/Sprite';
 
-type device = 'mobile' | 'pc';
-
 interface IViewport {
   counter: number;
   scale: number;
@@ -25,8 +23,8 @@ interface IViewport {
     world: CanvasRenderingContext2D;
     text: CanvasRenderingContext2D;
   };
-  setInitalDimensions(device: device);
-  setup(layers: layers, device: device);
+  setInitalDimensions();
+  setup(layers: layers);
   adjustViewport(xbase: number, ybase: number, src: string);
   drawBackground();
   drawPlayer();
@@ -79,7 +77,7 @@ export const viewport = {
     text: null as CanvasRenderingContext2D,
     hud: null as CanvasRenderingContext2D,
   },
-  setInitalDimensions(device: device) {
+  setInitalDimensions() {
     const screen = window.screen;
     let newWidth;
     if (screen.width < 800) {
@@ -97,23 +95,16 @@ export const viewport = {
       this.top = canvasContainer.offsetTop;
     }
     newWidth = gameCanvas.parentElement?.offsetWidth - 12;
-    let newHeight;
-    // If the device is mobile check for the shortest dimension of height and width to compensate for already rotated devices
-    if (device == 'mobile') {
-      newHeight =
-        screen.width < screen.height ? screen.width - 20 : screen.height - 20;
-    } else {
-      newHeight = screen.height - 20;
-    }
+    let newHeight = screen.height - 20;
     if (newHeight > 600) {
       newHeight = 550;
     }
     this.width = newWidth;
     this.height = newHeight;
   },
-  setup(layers: layers, device: device) {
+  setup(layers: layers) {
     // Set layers and elements
-    this.setInitalDimensions(device);
+    this.setInitalDimensions();
 
     this.layer.world = layers.world.getContext('2d');
     this.layer.world.fillStyle = 'black';

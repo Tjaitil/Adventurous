@@ -28,7 +28,6 @@ export const pauseManager = {
         controls.playerRight ||
         controls.playerDown ||
         controls.playerLeft) &&
-      engine.properties.device == 'pc' &&
       engine.properties.gameState === 'playing'
     ) {
       return false;

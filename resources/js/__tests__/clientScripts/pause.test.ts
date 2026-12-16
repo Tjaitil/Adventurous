@@ -29,7 +29,6 @@ const createEngine = (properties: Partial<typeof Game.properties> = {}) => {
     properties: {
       gameState: 'playing',
       inBuilding: false,
-      device: 'pc',
       ...properties,
     },
     setGameState: vi.fn((state: string) => {
@@ -95,20 +94,12 @@ describe('pauseManager', () => {
     expect(engine.stop).not.toHaveBeenCalled();
   });
 
-  test('pauseGame is ignored while moving on pc', () => {
+  test('pauseGame is ignored while moving', () => {
     const engine = setup();
     mocks.controls.playerLeft = true;
 
     expect(pauseManager.pauseGame()).toBe(false);
     expect(engine.stop).not.toHaveBeenCalled();
-  });
-
-  test('pauseGame pauses on mobile', () => {
-    const engine = setup({ device: 'mobile' });
-
-    pauseManager.pauseGame();
-
-    expect(engine.stop).toHaveBeenCalledOnce();
   });
 
   test('resumeGame from pause clears text layer, sets playing and starts', () => {
