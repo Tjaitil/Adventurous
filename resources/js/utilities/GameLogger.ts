@@ -1,12 +1,13 @@
 import { AssetPaths } from '@/clientScripts/ImagePath';
 import { addModuleTester } from '@/devtools/ModuleTester';
 import { gameEventBus } from '@/gameEventsBus';
-import type { GameLog } from '@/types/GameLog';
+import { GameLogTypes, type GameLog, type GameLogType } from '@/types/GameLog';
 import axios from 'axios';
 
-export enum commonMessages {
-  'inventoryFull' = 'Remove some items from inventory before doing this action',
-}
+export const commonMessages = {
+  inventoryFull: 'Remove some items from inventory before doing this action',
+} as const;
+
 export class GameLogger {
   private static messages: GameLog[] = [];
   private static currentlyLogging = false;
@@ -235,13 +236,4 @@ export class GameLogger {
     }
   }
 }
-
-enum GameLogTypes {
-  INFO = 'info',
-  ERROR = 'error',
-  WARNING = 'warning',
-  SUCCESS = 'success',
-}
-
-type GameLogType = `${GameLogTypes}`;
 addModuleTester(GameLogger, 'GameLogger');
