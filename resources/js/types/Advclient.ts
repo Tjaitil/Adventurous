@@ -12,7 +12,6 @@ export interface GameProperties {
   ybase: number;
   currentMap: string;
   gameState: string;
-  device: string;
   building: string;
   inBuilding: boolean;
   checkingPerson: string;

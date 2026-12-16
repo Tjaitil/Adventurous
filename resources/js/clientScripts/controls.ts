@@ -43,14 +43,6 @@ export const controls = {
   },
 
   setup() {
-    if (
-      window.screen.width > 830 ||
-      !/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-        navigator.userAgent,
-      )
-    ) {
-      document.getElementById('control').style.display = 'none';
-    }
     // Set controls
     controls.w = () => {
       inputHandler.interactCharacter();

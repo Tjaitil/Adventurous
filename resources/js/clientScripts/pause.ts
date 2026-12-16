@@ -28,14 +28,6 @@ export const pauseManager = {
         controls.playerRight ||
         controls.playerDown ||
         controls.playerLeft) &&
-      engine.properties.device == 'pc' &&
-      engine.properties.gameState === 'playing'
-    ) {
-      return false;
-    } else if (
-      document.getElementById('control_button').style.top !== '25%' &&
-      document.getElementById('control_button').style.display != 'none' &&
-      engine.properties.device == 'mobile' &&
       engine.properties.gameState === 'playing'
     ) {
       return false;

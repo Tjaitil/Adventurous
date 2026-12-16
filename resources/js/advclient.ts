@@ -26,9 +26,6 @@ export class Game {
     ybase: 200,
     currentMap: '0.0',
     gameState: 'loading',
-    // Scale is a variable which compensates for the canvas being zoomed in so that objects drawn on canvas will follow the background.
-    // 1 is normal then the picture will be painted in 1024 width and height.
-    device: 'pc',
     building: 'none',
     inBuilding: false,
     checkingPerson: 'none',

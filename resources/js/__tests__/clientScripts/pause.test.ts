@@ -29,7 +29,6 @@ const createEngine = (properties: Partial<typeof Game.properties> = {}) => {
     properties: {
       gameState: 'playing',
       inBuilding: false,
-      device: 'pc',
       ...properties,
     },
     setGameState: vi.fn((state: string) => {
@@ -51,8 +50,7 @@ describe('pauseManager', () => {
       playerLeft: false,
     });
     document.body.innerHTML =
-      '<div id="conversation-container" style="visibility: hidden"></div>' +
-      '<div id="control_button"></div>';
+      '<div id="conversation-container" style="visibility: hidden"></div>';
   });
 
   const setup = (properties: Partial<typeof Game.properties> = {}) => {
@@ -90,14 +88,13 @@ describe('pauseManager', () => {
   test('pauseGame is ignored during a conversation', () => {
     const engine = setup();
     document.body.innerHTML =
-      '<div id="conversation-container" style="visibility: visible"></div>' +
-      '<div id="control_button"></div>';
+      '<div id="conversation-container" style="visibility: visible"></div>';
 
     expect(pauseManager.pauseGame()).toBe(false);
     expect(engine.stop).not.toHaveBeenCalled();
   });
 
-  test('pauseGame is ignored while moving on pc', () => {
+  test('pauseGame is ignored while moving', () => {
     const engine = setup();
     mocks.controls.playerLeft = true;
 
