@@ -1,7 +1,7 @@
 import type { Delta, Drawable } from '../types/gamepieces/Drawable';
 import { canvasTextHeader } from '../clientScripts/canvasText';
-import { controls } from '../clientScripts/controls';
 import { Game } from '../advclient';
+import { input, type Control, type Input } from '@/engine/Input';
 import viewport from '../clientScripts/viewport';
 import { GamePieces } from '../clientScripts/gamePieces';
 import { AssetPaths } from '../clientScripts/ImagePath';
@@ -310,6 +310,39 @@ export class Player extends MovingGameObject implements Drawable {
 
     this.regenerateCoundown = false;
   }
+  /** Applies the controls used since the last frame */
+  handleInput(controls: Input, inBuilding: boolean) {
+    const isUsed = (control: Control) =>
+      controls.isPressed(control) || controls.isHeld(control);
+
+    if (controls.isPressed('PLAYER_TOGGLE_ATTACK_MODE')) {
+      this.combat = !this.combat;
+    }
+    if (isUsed('PLAYER_ATTACK') && this.cooldown <= 0 && this.combat) {
+      this.combatActions.attack = true;
+      this.attack = true;
+    }
+    if (isUsed('PLAYER_BLOCK') && this.cooldowns.block <= 0) {
+      this.combatActions.block = true;
+    }
+
+    // Clear any stale velocity so the player doesn't drift while blocked
+    this.speedX = 0;
+    this.speedY = 0;
+    if (inBuilding) return;
+
+    if (controls.isHeld('PLAYER_MOVE_LEFT')) {
+      this.speedX = -this.speed;
+    } else if (controls.isHeld('PLAYER_MOVE_RIGHT')) {
+      this.speedX = this.speed;
+    }
+    if (controls.isHeld('PLAYER_MOVE_UP')) {
+      this.speedY = -this.speed;
+    } else if (controls.isHeld('PLAYER_MOVE_DOWN')) {
+      this.speedY = this.speed;
+    }
+  }
+
   newPos(delta: Delta, newPos = true) {
     if (this.health < 100 && !this.regenerateCoundown) {
       this.regenerateCoundown = true;
@@ -333,12 +366,12 @@ export class Player extends MovingGameObject implements Drawable {
     this.animTimer += delta;
     if (this.combat) {
       let newDirection = 'none';
-      if (controls.playerDown) {
+      if (input.isHeld('PLAYER_MOVE_DOWN')) {
         newDirection = 'down';
         this.direction = 'down';
         this.indexY = 0;
         this.imageFix = 10;
-      } else if (controls.playerUp) {
+      } else if (input.isHeld('PLAYER_MOVE_UP')) {
         newDirection = 'up';
         this.direction = 'up';
         this.indexY = 2;
@@ -347,7 +380,7 @@ export class Player extends MovingGameObject implements Drawable {
       // If direction direction is left or right then draw sprite heading down
       if (
         (newDirection === 'undefined' || newDirection == 'none') &&
-        (controls.playerRight || controls.playerLeft)
+        (input.isHeld('PLAYER_MOVE_RIGHT') || input.isHeld('PLAYER_MOVE_LEFT'))
       ) {
         if (this.direction === 'up') {
           this.indexY = 2;
@@ -404,34 +437,49 @@ export class Player extends MovingGameObject implements Drawable {
       }
     } else {
       let newdirection = 'none';
-      if (controls.playerLeft && controls.playerDown) {
+      if (
+        input.isHeld('PLAYER_MOVE_LEFT') &&
+        input.isHeld('PLAYER_MOVE_DOWN')
+      ) {
         newdirection = 'left, down';
       }
-      if (controls.playerRight && !controls.playerUp && !controls.playerDown) {
-        newdirection = 'right';
-        this.indexY = 32;
-      }
-      if (controls.playerLeft && !controls.playerUp && !controls.playerDown) {
-        newdirection = 'left';
-        this.indexY = 64;
-      }
-      if (controls.playerDown) {
-        newdirection = 'right, down';
-        this.indexY = 0;
-      }
-      if (controls.playerUp) {
-        newdirection = 'right, up';
-        this.indexY = 96;
-      }
-      if (controls.playerRight && !controls.playerUp && !controls.playerDown) {
+      if (
+        input.isHeld('PLAYER_MOVE_RIGHT') &&
+        !input.isHeld('PLAYER_MOVE_UP') &&
+        !input.isHeld('PLAYER_MOVE_DOWN')
+      ) {
         newdirection = 'right';
         this.indexY = 32;
       }
       if (
-        !controls.playerUp &&
-        !controls.playerLeft &&
-        !controls.playerRight &&
-        !controls.playerDown
+        input.isHeld('PLAYER_MOVE_LEFT') &&
+        !input.isHeld('PLAYER_MOVE_UP') &&
+        !input.isHeld('PLAYER_MOVE_DOWN')
+      ) {
+        newdirection = 'left';
+        this.indexY = 64;
+      }
+      if (input.isHeld('PLAYER_MOVE_DOWN')) {
+        newdirection = 'right, down';
+        this.indexY = 0;
+      }
+      if (input.isHeld('PLAYER_MOVE_UP')) {
+        newdirection = 'right, up';
+        this.indexY = 96;
+      }
+      if (
+        input.isHeld('PLAYER_MOVE_RIGHT') &&
+        !input.isHeld('PLAYER_MOVE_UP') &&
+        !input.isHeld('PLAYER_MOVE_DOWN')
+      ) {
+        newdirection = 'right';
+        this.indexY = 32;
+      }
+      if (
+        !input.isHeld('PLAYER_MOVE_UP') &&
+        !input.isHeld('PLAYER_MOVE_LEFT') &&
+        !input.isHeld('PLAYER_MOVE_RIGHT') &&
+        !input.isHeld('PLAYER_MOVE_DOWN')
       ) {
         newdirection = 'none';
       }
@@ -469,34 +517,46 @@ export class Player extends MovingGameObject implements Drawable {
 
   determineDirection() {
     this.newDirection = 'none';
-    if (controls.playerLeft && controls.playerDown) {
+    if (input.isHeld('PLAYER_MOVE_LEFT') && input.isHeld('PLAYER_MOVE_DOWN')) {
       this.newDirection = 'left, down';
     }
-    if (controls.playerRight && !controls.playerUp && !controls.playerDown) {
-      this.newDirection = 'right';
-      this.indexY = 32;
-    }
-    if (controls.playerLeft && !controls.playerUp && !controls.playerDown) {
-      this.newDirection = 'left';
-      this.indexY = 64;
-    }
-    if (controls.playerDown) {
-      this.newDirection = 'right, down';
-      this.indexY = 0;
-    }
-    if (controls.playerUp) {
-      this.newDirection = 'right, up';
-      this.indexY = 96;
-    }
-    if (controls.playerRight && !controls.playerUp && !controls.playerDown) {
+    if (
+      input.isHeld('PLAYER_MOVE_RIGHT') &&
+      !input.isHeld('PLAYER_MOVE_UP') &&
+      !input.isHeld('PLAYER_MOVE_DOWN')
+    ) {
       this.newDirection = 'right';
       this.indexY = 32;
     }
     if (
-      !controls.playerUp &&
-      !controls.playerLeft &&
-      !controls.playerRight &&
-      !controls.playerDown
+      input.isHeld('PLAYER_MOVE_LEFT') &&
+      !input.isHeld('PLAYER_MOVE_UP') &&
+      !input.isHeld('PLAYER_MOVE_DOWN')
+    ) {
+      this.newDirection = 'left';
+      this.indexY = 64;
+    }
+    if (input.isHeld('PLAYER_MOVE_DOWN')) {
+      this.newDirection = 'right, down';
+      this.indexY = 0;
+    }
+    if (input.isHeld('PLAYER_MOVE_UP')) {
+      this.newDirection = 'right, up';
+      this.indexY = 96;
+    }
+    if (
+      input.isHeld('PLAYER_MOVE_RIGHT') &&
+      !input.isHeld('PLAYER_MOVE_UP') &&
+      !input.isHeld('PLAYER_MOVE_DOWN')
+    ) {
+      this.newDirection = 'right';
+      this.indexY = 32;
+    }
+    if (
+      !input.isHeld('PLAYER_MOVE_UP') &&
+      !input.isHeld('PLAYER_MOVE_LEFT') &&
+      !input.isHeld('PLAYER_MOVE_RIGHT') &&
+      !input.isHeld('PLAYER_MOVE_DOWN')
     ) {
       this.newDirection = 'none';
     }

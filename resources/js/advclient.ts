@@ -1,6 +1,7 @@
 import { loadingCanvas } from './clientScripts/canvasText';
 import { ClientOverlayInterface } from './clientScripts/clientOverlayInterface';
-import { controls } from './clientScripts/controls';
+import { input } from './engine/Input';
+import { inputHandler } from './clientScripts/inputHandler';
 import { eventHandler } from './clientScripts/gameEventHandler';
 import { GamePieces } from './clientScripts/gamePieces';
 import { pauseManager } from './clientScripts/pause';
@@ -31,6 +32,8 @@ export class Game {
     checkingPerson: 'none',
     delta: 0,
   };
+
+  public static readonly input = input;
 
   private static errorHandler: ((error: unknown) => void) | null = null;
 
@@ -63,6 +66,7 @@ export class Game {
   }
 
   public static start() {
+    this.input.clearPressed();
     this.properties.requestId = window.requestAnimationFrame(this.update);
   }
 
@@ -249,7 +253,12 @@ export class Game {
       });
       viewport.adjustViewport(Game.properties.xbase, Game.properties.ybase);
 
-      controls.setup();
+      Game.input.attach();
+      Game.input.onPress('PLAYER_PAUSE', () => {
+        if (Game.properties.gameState !== 'conversation') {
+          pauseManager.togglePause();
+        }
+      });
 
       GamePieces.player.events.on('death', () => {
         setTimeout(() => {
@@ -302,27 +311,10 @@ export class Game {
       if (Game.properties.gameState !== 'playing') {
         return false;
       }
+      // World actions first, so entering a building stops movement this frame
+      inputHandler.handleInput(Game.input);
+      GamePieces.player.handleInput(Game.input, Game.properties.inBuilding);
 
-      if (!Game.properties.inBuilding) {
-        if (controls.playerLeft) {
-          GamePieces.player.speedX = -GamePieces.player.speed;
-        } else if (controls.playerRight) {
-          GamePieces.player.speedX = GamePieces.player.speed;
-        } else {
-          GamePieces.player.speedX = 0;
-        }
-        if (controls.playerUp) {
-          GamePieces.player.speedY = -GamePieces.player.speed;
-        } else if (controls.playerDown) {
-          GamePieces.player.speedY = GamePieces.player.speed;
-        } else {
-          GamePieces.player.speedY = 0;
-        }
-      } else {
-        // Clear any stale velocity so the player doesn't drift while blocked
-        GamePieces.player.speedX = 0;
-        GamePieces.player.speedY = 0;
-      }
       viewport.resetHudLayer();
       if (
         // (GamePieces.player.speedX != 0 || GamePieces.player.speedY != 0) &&
@@ -352,6 +344,7 @@ export class Game {
       if (GamePieces.player.checkPosition()) {
         Game.getNextWorld();
       }
+      Game.input.clearPressed();
       Game.properties.requestId = window.requestAnimationFrame(Game.update);
     } catch (error) {
       Game.reportError(error);

@@ -20,6 +20,7 @@ import archeryShopModule from '../buildingScripts/archeryshop';
 import { gameEventBus } from '@/gameEventsBus';
 import { buildingDataPreloader } from '@/ui/services/buildingDataPreloader';
 import { reportError } from '@/ui/errorReporting';
+import type { Input } from '@/engine/Input';
 
 function shouldSkipImport(building: string) {
   return [
@@ -56,9 +57,19 @@ interface IInputHandler {
   characterMatchUIChanged: boolean;
   checkCharacter(): void;
   interactCharacter(): void;
+  handleInput(input: Input): void;
 }
 
 export const inputHandler: IInputHandler = {
+  /** Runs the actions for the controls which act on the world */
+  handleInput(input) {
+    if (input.isPressed('PLAYER_START_CONVERSATION')) {
+      this.interactCharacter();
+    }
+    if (input.isPressed('PLAYER_ENTER_BUILDING')) {
+      this.interactBuilding();
+    }
+  },
   buildingAssetsRecord: {
     [Buildings.BAKERY]: {},
     [Buildings.STOCKPILE]: {},
@@ -115,12 +126,18 @@ export const inputHandler: IInputHandler = {
       this.buildingMatchUIChanged = false;
     }
   },
+  /** Enters the building the player is standing by, if any */
   interactBuilding() {
+    if (Game.properties.inBuilding) return;
     if (tutorial.onGoing) {
       GameLogger.addMessage(
         'This building can not be accessed on tutorial island',
         true,
       );
+      return;
+    }
+    if (this.buildingMatch) {
+      this.fetchBuilding(this.buildingMatch.displayName);
     }
   },
   currentBuildingModule: undefined,

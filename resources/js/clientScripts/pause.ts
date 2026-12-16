@@ -1,8 +1,13 @@
-import { controls } from './controls';
+import { input } from '../engine/Input';
 import type { Game } from '../advclient';
 import viewport from './viewport';
 
 let engine: typeof Game;
+
+const pauseKeyName = () => {
+  const key = input.keyBindings.PLAYER_PAUSE.binding ?? '';
+  return key === ' ' ? 'SPACE' : key.toUpperCase();
+};
 
 export const pauseManager = {
   setup(gameEngine: typeof Game) {
@@ -24,10 +29,10 @@ export const pauseManager = {
       return false;
     }
     if (
-      (controls.playerUp ||
-        controls.playerRight ||
-        controls.playerDown ||
-        controls.playerLeft) &&
+      (input.isHeld('PLAYER_MOVE_UP') ||
+        input.isHeld('PLAYER_MOVE_RIGHT') ||
+        input.isHeld('PLAYER_MOVE_DOWN') ||
+        input.isHeld('PLAYER_MOVE_LEFT')) &&
       engine.properties.gameState === 'playing'
     ) {
       return false;
@@ -44,7 +49,7 @@ export const pauseManager = {
       viewport.drawText(
         '72px Bold Serif',
         '#EB7A09',
-        'Press P to continue',
+        `Press ${pauseKeyName()} to continue`,
         viewport.width / 2,
         viewport.height / 2 + 95,
         true,
