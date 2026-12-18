@@ -1,31 +1,27 @@
-export type Control =
-  | 'PLAYER_MOVE_LEFT'
-  | 'PLAYER_MOVE_UP'
-  | 'PLAYER_MOVE_RIGHT'
-  | 'PLAYER_MOVE_DOWN'
-  | 'PLAYER_ENTER_BUILDING'
-  | 'PLAYER_START_CONVERSATION'
-  | 'PLAYER_PAUSE'
-  | 'PLAYER_TOGGLE_ATTACK_MODE'
-  | 'PLAYER_ATTACK'
-  | 'PLAYER_BLOCK';
-
 /** Lowercased `KeyboardEvent.key` value, `null` when unbound */
 export type Binding = string | null;
 
-export type BindingMap = Partial<Record<Control, Binding>>;
+export type KeyBinding = {
+  label: string;
+  binding: Binding;
+  /** A key can only be bound to one control within a group */
+  group?: string;
+};
 
-/** Escape closes overlays and can not be bound */
-const reservedKey = 'escape';
+export type KeyBindings<TControl extends string> = Record<TControl, KeyBinding>;
 
-/** Keys which would otherwise scroll the page */
-const scrollKeys = new Set([
-  ' ',
-  'arrowleft',
-  'arrowup',
-  'arrowright',
-  'arrowdown',
-]);
+export type BindingMap<TControl extends string> = Partial<
+  Record<TControl, Binding>
+>;
+
+export interface InputOptions<TControl extends string> {
+  /** Controls which can never be left without a key */
+  requiredControls?: TControl[];
+  /** Keys which can not be bound to any control */
+  reservedKeys?: string[];
+  /** Called for each keydown. Return `false` to ignore the event entirely */
+  preHandleKeydown?: (event: KeyboardEvent) => boolean;
+}
 
 /**
  * The character for the pressed key. Letter keys on layouts such as Cyrillic or
@@ -39,27 +35,26 @@ const resolveKey = (event: KeyboardEvent): string => {
   return letter && isNonAsciiCharacter ? letter.toLowerCase() : key;
 };
 
-export class Input {
-  public readonly keyBindings: Record<
-    Control,
-    { label: string; binding: Binding }
-  > = {
-    PLAYER_MOVE_LEFT: { label: 'Move Left', binding: 'arrowleft' },
-    PLAYER_MOVE_UP: { label: 'Move Up', binding: 'arrowup' },
-    PLAYER_MOVE_RIGHT: { label: 'Move Right', binding: 'arrowright' },
-    PLAYER_MOVE_DOWN: { label: 'Move Down', binding: 'arrowdown' },
-    PLAYER_ENTER_BUILDING: { label: 'Enter Building', binding: 'e' },
-    PLAYER_START_CONVERSATION: { label: 'Start Conversation', binding: 'w' },
-    PLAYER_PAUSE: { label: 'Pause', binding: 'p' },
-    PLAYER_TOGGLE_ATTACK_MODE: { label: 'Toggle Attack Mode', binding: 'c' },
-    PLAYER_ATTACK: { label: 'Attack', binding: 'a' },
-    PLAYER_BLOCK: { label: 'Block', binding: 'q' },
-  };
+export class Input<TControl extends string> {
+  public readonly keyBindings: KeyBindings<TControl>;
+  private readonly requiredControls: TControl[];
+  private readonly reservedKeys: string[];
+  private readonly preHandleKeydown: (event: KeyboardEvent) => boolean;
 
   /** Physical key to the character it had when pressed */
   private readonly heldKeys = new Map<string, string>();
   private readonly pressedKeys = new Set<string>();
-  private readonly pressListeners = new Map<Control, () => void>();
+  private readonly pressListeners = new Map<TControl, Set<() => void>>();
+
+  public constructor(
+    keyBindings: KeyBindings<TControl>,
+    options: InputOptions<TControl> = {},
+  ) {
+    this.keyBindings = keyBindings;
+    this.requiredControls = options.requiredControls ?? [];
+    this.reservedKeys = options.reservedKeys ?? [];
+    this.preHandleKeydown = options.preHandleKeydown ?? (() => true);
+  }
 
   public attach(target: Window = window): void {
     target.addEventListener('keydown', this.handleKeyDown);
@@ -69,13 +64,13 @@ export class Input {
   }
 
   /** Whether the key is currently down */
-  public isHeld(control: Control): boolean {
+  public isHeld(control: TControl): boolean {
     const { binding } = this.keyBindings[control];
     return binding !== null && [...this.heldKeys.values()].includes(binding);
   }
 
   /** Whether the key went down since the last `clearPressed` call */
-  public isPressed(control: Control): boolean {
+  public isPressed(control: TControl): boolean {
     const { binding } = this.keyBindings[control];
     return binding !== null && this.pressedKeys.has(binding);
   }
@@ -83,9 +78,17 @@ export class Input {
   /**
    * For controls which must respond while the game loop is stopped, where
    * polling is not possible.
+   *
+   * @returns A function which removes the listener
    */
-  public onPress(control: Control, listener: () => void): void {
-    this.pressListeners.set(control, listener);
+  public onPress(control: TControl, listener: () => void): () => void {
+    const listeners = this.pressListeners.get(control) ?? new Set();
+    listeners.add(listener);
+    this.pressListeners.set(control, listeners);
+
+    return () => {
+      listeners.delete(listener);
+    };
   }
 
   public clearPressed(): void {
@@ -98,31 +101,35 @@ export class Input {
   };
 
   /**
-   * A key already bound to another control is moved, with a console warning.
-   * Pause must always have a key, as nothing else can resume the game.
-   *
-   * @param bindingMap The new key bindings. Escape is reserved.
+   * A key already bound to another control in the same group is moved, with a
+   * console warning. Required controls can not lose their key this way.
    */
-  public setKeyBinding(bindingMap: BindingMap): void {
+  public setKeyBinding(bindingMap: BindingMap<TControl>): void {
     for (const [control, binding] of Object.entries(bindingMap) as [
-      Control,
+      TControl,
       Binding,
     ][]) {
       const key = binding?.toLowerCase() ?? null;
-      if (key === reservedKey) {
+      if (key !== null && this.reservedKeys.includes(key)) {
         console.warn(`Key "${key}" is reserved and can not be bound`);
         continue;
       }
 
       const target = this.keyBindings[control];
-      const pause = this.keyBindings.PLAYER_PAUSE;
-      const wouldUnbindPause =
-        target === pause ? key === null : key === pause.binding;
-      if (wouldUnbindPause) {
-        console.warn(`"${pause.label}" can not be left without a key`);
+      const unbound = this.requiredControls.find(required =>
+        required === control
+          ? key === null
+          : key === this.keyBindings[required].binding &&
+            target.group === this.keyBindings[required].group,
+      );
+      if (unbound) {
+        console.warn(
+          `"${this.keyBindings[unbound].label}" can not be left without a key`,
+        );
         continue;
       }
-      for (const other of Object.values(this.keyBindings)) {
+      for (const other of Object.values<KeyBinding>(this.keyBindings)) {
+        if (other.group !== target.group) continue;
         if (key !== null && other !== target && other.binding === key) {
           console.warn(
             `Key "${key}" was bound to "${other.label}", moving it to "${target.label}"`,
@@ -138,16 +145,15 @@ export class Input {
     const key = resolveKey(event);
     // Leave browser shortcuts alone
     if (event.metaKey || (event.ctrlKey && key !== 'control')) return;
-    if (scrollKeys.has(key)) {
-      event.preventDefault();
-    }
+    if (!this.preHandleKeydown(event)) return;
+
     this.heldKeys.set(event.code || key, key);
     if (event.repeat) return;
 
     this.pressedKeys.add(key);
-    for (const [control, listener] of this.pressListeners) {
+    for (const [control, listeners] of this.pressListeners) {
       if (this.keyBindings[control].binding === key) {
-        listener();
+        [...listeners].forEach(listener => listener());
       }
     }
   };
@@ -161,5 +167,3 @@ export class Input {
     this.heldKeys.delete(event.code || resolveKey(event));
   };
 }
-
-export const input = new Input();

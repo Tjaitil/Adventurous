@@ -1,7 +1,10 @@
 import { describe, expect, beforeEach, vi, test } from 'vitest';
 import { gameEventBus } from '@/gameEventsBus';
 import { Player } from '@/gamepieces/Player';
-import { Input, type Control } from '@/engine/Input';
+import {
+  createInput as createGameInput,
+  type Control,
+} from '@/clientScripts/advclientControls';
 import { Game } from '@/advclient';
 import { canvasTextHeader } from '@/clientScripts/canvasText';
 
@@ -286,7 +289,7 @@ describe('Player handleInput', () => {
   let player: Player;
 
   const createInput = (held: Control[] = [], pressed: Control[] = []) => {
-    const input = new Input();
+    const input = createGameInput();
     input.isHeld = control => held.includes(control);
     input.isPressed = control => pressed.includes(control);
     return input;

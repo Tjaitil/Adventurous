@@ -1,6 +1,6 @@
 import { loadingCanvas } from './clientScripts/canvasText';
 import { ClientOverlayInterface } from './clientScripts/clientOverlayInterface';
-import { input } from './engine/Input';
+import { input } from './clientScripts/advclientControls';
 import { inputHandler } from './clientScripts/inputHandler';
 import { eventHandler } from './clientScripts/gameEventHandler';
 import { GamePieces } from './clientScripts/gamePieces';
@@ -312,6 +312,8 @@ export class Game {
         return false;
       }
       // World actions first, so entering a building stops movement this frame
+      // The overlay is a menu, which takes over the keys while open
+      Game.input.setScope(Game.properties.inBuilding ? 'menu' : 'client');
       inputHandler.handleInput(Game.input);
       GamePieces.player.handleInput(Game.input, Game.properties.inBuilding);
 

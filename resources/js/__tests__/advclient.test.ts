@@ -274,6 +274,19 @@ describe('Player movement is blocked when inBuilding or conversation is active',
     expect(player.xMovement).toBe(0);
   });
 
+  test('uses the menu input scope while in a building', () => {
+    const setScope = vi.spyOn(Game.input, 'setScope');
+
+    Game.properties.inBuilding = true;
+    Game.update(16.67);
+    expect(setScope).toHaveBeenLastCalledWith('menu');
+
+    Game.properties.inBuilding = false;
+    Game.update(33.34);
+    expect(setScope).toHaveBeenLastCalledWith('client');
+    setScope.mockRestore();
+  });
+
   test('xMovement updates when not in building', () => {
     Game.properties.inBuilding = false;
 

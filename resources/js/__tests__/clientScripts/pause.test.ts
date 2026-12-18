@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   isHeld: vi.fn<(control: string) => boolean>(),
 }));
 
-vi.mock('@/engine/Input', () => ({
+vi.mock('@/clientScripts/advclientControls', () => ({
   input: {
     isHeld: mocks.isHeld,
     keyBindings: { PLAYER_PAUSE: { binding: 'o' } },

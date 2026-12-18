@@ -20,7 +20,7 @@ import archeryShopModule from '../buildingScripts/archeryshop';
 import { gameEventBus } from '@/gameEventsBus';
 import { buildingDataPreloader } from '@/ui/services/buildingDataPreloader';
 import { reportError } from '@/ui/errorReporting';
-import type { Input } from '@/engine/Input';
+import type { GameInput } from '@/clientScripts/advclientControls';
 
 function shouldSkipImport(building: string) {
   return [
@@ -57,7 +57,7 @@ interface IInputHandler {
   characterMatchUIChanged: boolean;
   checkCharacter(): void;
   interactCharacter(): void;
-  handleInput(input: Input): void;
+  handleInput(input: GameInput): void;
 }
 
 export const inputHandler: IInputHandler = {

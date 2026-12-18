@@ -2,7 +2,7 @@ import { describe, expect, test, beforeEach, vi } from 'vitest';
 import { MovingGameObject } from '@/gamepieces/MovingGameObject';
 import type { SpatialGrid, SpatialObject } from '@/engine/SpatialGrid';
 
-import { input } from '@/engine/Input';
+import { input } from '@/clientScripts/advclientControls';
 
 class TestMovingObject extends MovingGameObject {
   id = 1;

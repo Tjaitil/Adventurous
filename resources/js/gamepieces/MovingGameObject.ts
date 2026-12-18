@@ -1,4 +1,4 @@
-import { input } from '@/engine/Input';
+import { input } from '@/clientScripts/advclientControls';
 import type { SpatialGrid, SpatialObject } from '@/engine/SpatialGrid';
 import type { GameObject } from '../types/gamepieces/GameObject';
 import type { MovingGameEvents } from '../types/gamepieces/MovingGameEvents';

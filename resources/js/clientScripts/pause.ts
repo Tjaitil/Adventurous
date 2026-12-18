@@ -1,4 +1,4 @@
-import { input } from '../engine/Input';
+import { input } from './advclientControls';
 import type { Game } from '../advclient';
 import viewport from './viewport';
 

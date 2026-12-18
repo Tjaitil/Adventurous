@@ -29,7 +29,10 @@ vi.mock('@/gamepieces/Building', () => ({ Building: class {} }));
 
 import { inputHandler } from '@/clientScripts/inputHandler';
 import type { Building } from '@/gamepieces/Building';
-import { Input, type Control } from '@/engine/Input';
+import {
+  createInput as createGameInput,
+  type Control,
+} from '@/clientScripts/advclientControls';
 
 describe('inputHandler.interactBuilding', () => {
   const fetchBuilding = vi
@@ -77,7 +80,7 @@ describe('inputHandler.interactBuilding', () => {
 
 describe('inputHandler.handleInput', () => {
   const createInput = (pressed: Control) => {
-    const input = new Input();
+    const input = createGameInput();
     input.isPressed = control => control === pressed;
     return input;
   };

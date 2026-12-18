@@ -1,7 +1,11 @@
 import type { Delta, Drawable } from '../types/gamepieces/Drawable';
 import { canvasTextHeader } from '../clientScripts/canvasText';
 import { Game } from '../advclient';
-import { input, type Control, type Input } from '@/engine/Input';
+import {
+  input,
+  type Control,
+  type GameInput,
+} from '@/clientScripts/advclientControls';
 import viewport from '../clientScripts/viewport';
 import { GamePieces } from '../clientScripts/gamePieces';
 import { AssetPaths } from '../clientScripts/ImagePath';
@@ -311,7 +315,7 @@ export class Player extends MovingGameObject implements Drawable {
     this.regenerateCoundown = false;
   }
   /** Applies the controls used since the last frame */
-  handleInput(controls: Input, inBuilding: boolean) {
+  handleInput(controls: GameInput, inBuilding: boolean) {
     const isUsed = (control: Control) =>
       controls.isPressed(control) || controls.isHeld(control);
 
