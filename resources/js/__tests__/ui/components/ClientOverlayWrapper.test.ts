@@ -1,4 +1,12 @@
-import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
+import {
+  describe,
+  test,
+  expect,
+  beforeAll,
+  beforeEach,
+  afterEach,
+  vi,
+} from 'vitest';
 import type { RenderResult } from '@testing-library/vue';
 import { render, screen, waitFor, fireEvent } from '@testing-library/vue';
 import { createPinia } from 'pinia';
@@ -7,6 +15,14 @@ import ClientOverlayWrapper from '@/ui/components/ClientOverlayWrapper.vue';
 import { gameEventBus } from '@/gameEventsBus';
 import { i18n } from '@/ui/main';
 import { ClientOverlayInterface } from '@/clientScripts/clientOverlayInterface';
+import { input } from '@/clientScripts/advclientControls';
+
+const overlayRoot = (): HTMLElement =>
+  document.querySelector('#news_content') as HTMLElement;
+
+beforeAll(() => {
+  input.attach();
+});
 
 interface RenderOptions {
   stubs?: Record<string, unknown>;
@@ -320,7 +336,7 @@ describe('ClientOverlayWrapper.vue', () => {
       const container = await openOverlay();
       const hide = vi.spyOn(ClientOverlayInterface, 'hide');
 
-      await fireEvent.keyDown(document.body, { key: 'Escape' });
+      await fireEvent.keyDown(overlayRoot(), { key: 'Escape' });
 
       expect(container.querySelector('#test-div')).not.toBeInTheDocument();
       expect(hide).toHaveBeenCalledOnce();
@@ -334,7 +350,7 @@ describe('ClientOverlayWrapper.vue', () => {
       const container = await openOverlay();
       document.body.insertAdjacentHTML('beforeend', owner);
 
-      await fireEvent.keyDown(document.body, { key: 'Escape' });
+      await fireEvent.keyDown(overlayRoot(), { key: 'Escape' });
 
       expect(container.querySelector('#test-div')).toBeInTheDocument();
     });
@@ -349,7 +365,7 @@ describe('ClientOverlayWrapper.vue', () => {
         );
 
         if (method === 'escape') {
-          await fireEvent.keyDown(document.body, { key: 'Escape' });
+          await fireEvent.keyDown(overlayRoot(), { key: 'Escape' });
         } else {
           await fireEvent.click(screen.getByAltText('Close icon'));
         }
@@ -365,7 +381,7 @@ describe('ClientOverlayWrapper.vue', () => {
         '<div role="combobox" aria-expanded="false"></div>',
       );
 
-      await fireEvent.keyDown(document.body, { key: 'Escape' });
+      await fireEvent.keyDown(overlayRoot(), { key: 'Escape' });
 
       expect(container.querySelector('#test-div')).not.toBeInTheDocument();
     });
@@ -374,7 +390,7 @@ describe('ClientOverlayWrapper.vue', () => {
       renderClientOverlay();
       const hide = vi.spyOn(ClientOverlayInterface, 'hide');
 
-      await fireEvent.keyDown(document.body, { key: 'Escape' });
+      await fireEvent.keyDown(overlayRoot(), { key: 'Escape' });
 
       expect(hide).not.toHaveBeenCalled();
     });
