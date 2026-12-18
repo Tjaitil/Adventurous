@@ -1,7 +1,9 @@
 <template>
   <div
     id="conversation-container"
-    class="border-primary-700 absolute inset-x-0 bottom-0 left-1.5 z-20 flex h-[190px] w-full flex-col items-center rounded-sm border-4 bg-orange-50 p-1 shadow-lg transition-[scale] duration-300 ease-in after:pointer-events-none after:absolute after:top-[-1px] after:left-[-1px] after:h-[calc(100%+2px)] after:w-[calc(100%+2px)] after:rounded-sm after:border-4 after:border-solid after:border-gray-950 after:content-['']"
+    ref="conversationContainer"
+    tabindex="-1"
+    class="border-primary-700 absolute inset-x-0 bottom-0 left-1.5 z-20 flex h-[190px] w-full flex-col items-center rounded-sm border-4 bg-orange-50 p-1 shadow-lg transition-[scale] duration-300 ease-in outline-none after:pointer-events-none after:absolute after:top-[-1px] after:left-[-1px] after:h-[calc(100%+2px)] after:w-[calc(100%+2px)] after:rounded-sm after:border-4 after:border-solid after:border-gray-950 after:content-['']"
     :class="{ invisible: !showConversationContainer }"
   >
     <ConversationHeader
@@ -30,7 +32,7 @@
 <script setup lang="ts">
 import { CustomFetchApi } from '@/CustomFetchApi';
 import { GameLogger } from '@/utilities/GameLogger';
-import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue';
 import { useConversationStore } from '../stores/ConversationStore';
 import { handleConversationCallback } from '@/clientScripts/conversationHandler';
 import { gameEventBus } from '@/gameEventsBus';
@@ -43,7 +45,7 @@ import type {
   conversationSegmentResponse,
 } from '@/types/Conversation';
 import ConversationBody from './conversation/ConversationBody.vue';
-import { focusGameCanvas } from '../composables/focusGameCanvas';
+import { useFocusOnOpen } from '../composables/useFocusOnOpen';
 import { useEscapeToClose } from '../composables/useEscapeToClose';
 
 const showButton = ref(false);
@@ -52,6 +54,10 @@ const selectedConversationOption = ref<ConversationOption | null>(null);
 const currentConversationSegment = ref<ConversationSegment | null>(null);
 
 const showConversationContainer = ref(false);
+const conversationContainer = useTemplateRef<HTMLElement>(
+  'conversationContainer',
+);
+useFocusOnOpen(conversationContainer, showConversationContainer);
 const conversationContainerScale = ref(0.8);
 
 const isLoading = ref(true);
@@ -163,7 +169,6 @@ const endConversation = () => {
   gameEventBus.emit('UI_CONVERSATION_ENDED', null);
 
   setButtonVisibility(false);
-  focusGameCanvas();
 };
 
 useEscapeToClose(showConversationContainer, () => {
