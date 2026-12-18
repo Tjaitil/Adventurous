@@ -7,14 +7,11 @@
     >
       <div class="relative grow">
         <LogModal />
-        <div
-          id="game-screen-container"
-          class="relative outline-none"
-          data-game-surface
-          tabindex="-1"
-        >
-          <GameScreen />
-          <ScreenHUD :hunger="hunger" :health="{ current: 100, max: 100 }" />
+        <div id="game-screen-container" class="relative">
+          <div class="outline-none" data-game-surface tabindex="-1">
+            <GameScreen />
+            <ScreenHUD :hunger="hunger" :health="{ current: 100, max: 100 }" />
+          </div>
           <ConversationContainer />
         </div>
         <ItemTooltip />
