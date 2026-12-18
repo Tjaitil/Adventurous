@@ -3,7 +3,7 @@
     id="map_container"
     ref="mapContainer"
     tabindex="-1"
-    class="border-ridge border-primary-800 absolute top-0 z-50 flex h-[75vh] w-full max-w-7xl flex-col overflow-hidden rounded-lg border-8 transition-all duration-200"
+    class="border-ridge border-primary-800 absolute top-0 z-50 flex h-[75vh] w-full max-w-7xl flex-col overflow-hidden rounded-lg border-8 transition-[left] duration-200"
     :class="{
       'left-0': mapStore.isMapVisible,
       'invisible left-full': !mapStore.isMapVisible,
