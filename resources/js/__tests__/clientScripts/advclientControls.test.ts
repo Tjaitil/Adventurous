@@ -165,3 +165,25 @@ describe('AdvclientControls focus routing', () => {
     expect(close).not.toHaveBeenCalled();
   });
 });
+
+describe('AdvclientControls map key', () => {
+  test('opens the map with M on the game surface only', () => {
+    document.body.innerHTML =
+      '<div data-game-surface><canvas id="c"></canvas></div><div id="m" tabindex="-1"></div>';
+    const input = createInput();
+    input.attach(window);
+    const press = (selector: string) =>
+      document
+        .querySelector(selector)
+        ?.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'm', bubbles: true }),
+        );
+
+    press('#m');
+    expect(input.isPressed('PLAYER_OPEN_MAP')).toBe(false);
+
+    press('#c');
+    expect(input.isPressed('PLAYER_OPEN_MAP')).toBe(true);
+    document.body.innerHTML = '';
+  });
+});

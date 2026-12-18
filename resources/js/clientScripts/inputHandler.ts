@@ -21,6 +21,7 @@ import { gameEventBus } from '@/gameEventsBus';
 import { buildingDataPreloader } from '@/ui/services/buildingDataPreloader';
 import { reportError } from '@/ui/errorReporting';
 import type { GameInput } from '@/clientScripts/advclientControls';
+import { useMapStore } from '@/ui/stores/MapStore';
 
 function shouldSkipImport(building: string) {
   return [
@@ -68,6 +69,9 @@ export const inputHandler: IInputHandler = {
     }
     if (input.isPressed('PLAYER_ENTER_BUILDING')) {
       this.interactBuilding();
+    }
+    if (input.isPressed('PLAYER_OPEN_MAP')) {
+      useMapStore().toggleMapVisibility(true);
     }
   },
   buildingAssetsRecord: {

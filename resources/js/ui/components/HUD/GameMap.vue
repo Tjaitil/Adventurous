@@ -102,6 +102,7 @@ import {
   watch,
 } from 'vue';
 import { onClickOutside } from '@vueuse/core';
+import { useEscapeToClose } from '@/ui/composables/useEscapeToClose';
 
 const { mapLocation } = defineProps<{ mapLocation: string }>();
 
@@ -194,6 +195,8 @@ const closeMap = () => {
 };
 
 onClickOutside(mapContainer, closeMap);
+
+useEscapeToClose(() => mapStore.isMapVisible, closeMap);
 
 const onFocusOut = (event: FocusEvent) => {
   const next = event.relatedTarget;
