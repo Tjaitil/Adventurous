@@ -3,15 +3,15 @@ import { describe, expect, beforeEach, vi, test } from 'vitest';
 const mocks = vi.hoisted(() => ({
   drawText: vi.fn(),
   resetTextLayer: vi.fn(),
-  controls: {
-    playerUp: false,
-    playerRight: false,
-    playerDown: false,
-    playerLeft: false,
-  },
+  isHeld: vi.fn<(control: string) => boolean>(),
 }));
 
-vi.mock('@/clientScripts/controls', () => ({ controls: mocks.controls }));
+vi.mock('@/clientScripts/advclientControls', () => ({
+  input: {
+    isHeld: mocks.isHeld,
+    keyBindings: { PLAYER_PAUSE: { binding: 'o' } },
+  },
+}));
 vi.mock('@/clientScripts/viewport', () => ({
   default: {
     width: 1000,
@@ -43,12 +43,7 @@ const createEngine = (properties: Partial<typeof Game.properties> = {}) => {
 describe('pauseManager', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    Object.assign(mocks.controls, {
-      playerUp: false,
-      playerRight: false,
-      playerDown: false,
-      playerLeft: false,
-    });
+    mocks.isHeld.mockReturnValue(false);
     document.body.innerHTML =
       '<div id="conversation-container" style="visibility: hidden"></div>';
   });
@@ -67,6 +62,7 @@ describe('pauseManager', () => {
     expect(engine.stop).toHaveBeenCalledOnce();
     expect(engine.setGameState).toHaveBeenCalledWith('pause');
     expect(mocks.drawText).toHaveBeenCalledTimes(2);
+    expect(mocks.drawText.mock.calls[1]).toContain('Press O to continue');
   });
 
   test('pauseGame does not draw text while loading', () => {
@@ -96,7 +92,7 @@ describe('pauseManager', () => {
 
   test('pauseGame is ignored while moving', () => {
     const engine = setup();
-    mocks.controls.playerLeft = true;
+    mocks.isHeld.mockImplementation(control => control === 'PLAYER_MOVE_LEFT');
 
     expect(pauseManager.pauseGame()).toBe(false);
     expect(engine.stop).not.toHaveBeenCalled();

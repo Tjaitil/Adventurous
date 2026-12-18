@@ -1,4 +1,4 @@
-import { controls } from '../clientScripts/controls';
+import { input } from '@/clientScripts/advclientControls';
 import type { SpatialGrid, SpatialObject } from '@/engine/SpatialGrid';
 import type { GameObject } from '../types/gamepieces/GameObject';
 import type { MovingGameEvents } from '../types/gamepieces/MovingGameEvents';
@@ -120,16 +120,16 @@ export abstract class MovingGameObject implements Omit<GameObject, 'type'> {
     }
 
     if (this.type === 'Player') {
-      if (controls.playerLeft && this.left == 'blocked') {
+      if (input.isHeld('PLAYER_MOVE_LEFT') && this.left == 'blocked') {
         this.speedX = 0;
       }
-      if (controls.playerRight && this.right == 'blocked') {
+      if (input.isHeld('PLAYER_MOVE_RIGHT') && this.right == 'blocked') {
         this.speedX = 0;
       }
-      if (controls.playerDown && this.down == 'blocked') {
+      if (input.isHeld('PLAYER_MOVE_DOWN') && this.down == 'blocked') {
         this.speedY = 0;
       }
-      if (controls.playerUp && this.up == 'blocked') {
+      if (input.isHeld('PLAYER_MOVE_UP') && this.up == 'blocked') {
         this.speedY = 0;
       }
     } else {

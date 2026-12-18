@@ -1,6 +1,10 @@
 import { describe, expect, beforeEach, vi, test } from 'vitest';
 import { gameEventBus } from '@/gameEventsBus';
 import { Player } from '@/gamepieces/Player';
+import {
+  createInput as createGameInput,
+  type Control,
+} from '@/clientScripts/advclientControls';
 import { Game } from '@/advclient';
 import { canvasTextHeader } from '@/clientScripts/canvasText';
 
@@ -21,10 +25,6 @@ vi.mock('@/advclient', () => ({
   Game: {
     setWorld: vi.fn(),
   },
-}));
-
-vi.mock('@/clientScripts/controls', () => ({
-  controls: {},
 }));
 
 vi.mock('@/clientScripts/gamePieces', () => ({
@@ -282,5 +282,63 @@ describe('Player sprites', () => {
       '/images/character body.png',
       '/images/character legs.png',
     ]);
+  });
+});
+
+describe('Player handleInput', () => {
+  let player: Player;
+
+  const createInput = (held: Control[] = [], pressed: Control[] = []) => {
+    const input = createGameInput();
+    input.isHeld = control => held.includes(control);
+    input.isPressed = control => pressed.includes(control);
+    return input;
+  };
+
+  beforeEach(() => {
+    player = new Player();
+  });
+
+  test('moves in the held directions', () => {
+    player.handleInput(
+      createInput(['PLAYER_MOVE_LEFT', 'PLAYER_MOVE_DOWN']),
+      false,
+    );
+
+    expect([player.speedX, player.speedY]).toEqual([
+      -player.speed,
+      player.speed,
+    ]);
+  });
+
+  test('stops when no direction is held', () => {
+    player.speedX = player.speed;
+
+    player.handleInput(createInput(), false);
+
+    expect(player.speedX).toBe(0);
+  });
+
+  test('does not move inside a building', () => {
+    player.speedY = player.speed;
+
+    player.handleInput(createInput(['PLAYER_MOVE_UP']), true);
+
+    expect(player.speedY).toBe(0);
+  });
+
+  test('toggles attack mode on press', () => {
+    player.handleInput(createInput([], ['PLAYER_TOGGLE_ATTACK_MODE']), false);
+
+    expect(player.combat).toBe(true);
+  });
+
+  test('attacks and blocks while the keys are held', () => {
+    player.combat = true;
+
+    player.handleInput(createInput(['PLAYER_ATTACK', 'PLAYER_BLOCK']), false);
+
+    expect(player.attack).toBe(true);
+    expect(player.combatActions.block).toBe(true);
   });
 });

@@ -1,4 +1,12 @@
-import { describe, expect, beforeEach, vi, test, afterEach } from 'vitest';
+import {
+  describe,
+  expect,
+  beforeAll,
+  beforeEach,
+  vi,
+  test,
+  afterEach,
+} from 'vitest';
 
 // Mock all canvas/game-loop dependencies so the module loads in jsdom.
 // Game.update returns early when gameState !== 'playing', so only
@@ -6,6 +14,7 @@ import { describe, expect, beforeEach, vi, test, afterEach } from 'vitest';
 const mocks = vi.hoisted(() => ({
   hideOverlay: vi.fn<() => void>(),
   resumeGame: vi.fn<() => void>(),
+  handleInput: vi.fn<() => void>(),
   subscribe: vi.fn(),
   provide: vi.fn(),
 }));
@@ -21,7 +30,9 @@ vi.mock('@/clientScripts/canvasText', () => ({
 vi.mock('@/clientScripts/clientOverlayInterface', () => ({
   ClientOverlayInterface: { setup: vi.fn(), hide: mocks.hideOverlay },
 }));
-vi.mock('@/clientScripts/controls', () => ({ controls: { setup: vi.fn() } }));
+vi.mock('@/clientScripts/inputHandler', () => ({
+  inputHandler: { handleInput: mocks.handleInput },
+}));
 vi.mock('@/clientScripts/gameEventHandler', () => ({
   eventHandler: { checkEvent: vi.fn() },
 }));
@@ -39,6 +50,14 @@ vi.mock('@/clientScripts/gamePieces', () => ({
       animationEnd: true,
       checkPosition: vi.fn(() => false),
       newPos: vi.fn(),
+      // Stand-in for Player.handleInput, covered by Player.test
+      handleInput(
+        controls: { isHeld: (control: string) => boolean },
+        inBuilding: boolean,
+      ) {
+        this.speedX =
+          !inBuilding && controls.isHeld('PLAYER_MOVE_RIGHT') ? 1 : 0;
+      },
       collisionCheck: vi.fn(),
       events: { on: vi.fn(), emit: vi.fn() },
     },
@@ -82,7 +101,6 @@ import { setActivePinia } from 'pinia';
 import { createTestingPinia } from '@pinia/testing';
 import { Game, initGame } from '@/advclient';
 import { GamePieces } from '@/clientScripts/gamePieces';
-import { controls } from '@/clientScripts/controls';
 import { brokenImages, reportBrokenImage } from '@/devtools/BrokenImages';
 import viewport from '@/clientScripts/viewport';
 import { SpriteLoadError } from '@/engine/Sprite';
@@ -190,6 +208,10 @@ describe('delta frame-rate independence', () => {
 describe('Player movement is blocked when inBuilding or conversation is active', () => {
   const player = GamePieces.player;
 
+  beforeAll(() => {
+    Game.input.attach();
+  });
+
   beforeEach(() => {
     setActivePinia(
       createTestingPinia({ stubActions: false, createSpy: vi.fn }),
@@ -210,14 +232,13 @@ describe('Player movement is blocked when inBuilding or conversation is active',
   });
 
   afterEach(() => {
-    controls.playerRight = false;
-    controls.playerLeft = false;
+    Game.input.reset();
     Game.properties.inBuilding = false;
   });
 
   test('xMovement stays 0 when inBuilding is true, even with movement key held', () => {
     // Frame 1 — not in building, player moves right
-    controls.playerRight = true;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     Game.update(16.67);
     const xAfterFrame1 = player.xMovement;
     expect(xAfterFrame1).toBeGreaterThan(0); // confirm movement happened
@@ -231,7 +252,7 @@ describe('Player movement is blocked when inBuilding or conversation is active',
   });
 
   test('xMovement stays 0 when conversation is active, even with movement key held', () => {
-    controls.playerRight = true;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     Game.update(16.67);
     expect(player.xMovement).toBeGreaterThan(0); // confirm movement happened
 
@@ -242,10 +263,34 @@ describe('Player movement is blocked when inBuilding or conversation is active',
     expect(player.xMovement).toBe(0);
   });
 
+  test('does not move in the frame a building is entered', () => {
+    mocks.handleInput.mockImplementationOnce(() => {
+      Game.properties.inBuilding = true;
+    });
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+
+    Game.update(16.67);
+
+    expect(player.xMovement).toBe(0);
+  });
+
+  test('uses the menu input scope while in a building', () => {
+    const setScope = vi.spyOn(Game.input, 'setScope');
+
+    Game.properties.inBuilding = true;
+    Game.update(16.67);
+    expect(setScope).toHaveBeenLastCalledWith('menu');
+
+    Game.properties.inBuilding = false;
+    Game.update(33.34);
+    expect(setScope).toHaveBeenLastCalledWith('client');
+    setScope.mockRestore();
+  });
+
   test('xMovement updates when not in building', () => {
     Game.properties.inBuilding = false;
 
-    controls.playerRight = true;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
     Game.update(16.67);
 
     expect(player.xMovement).toBeGreaterThan(0);
