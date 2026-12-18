@@ -259,6 +259,18 @@ describe('ConversationContainer.vue', () => {
     });
   });
 
+  test('the exit symbol is a button', () => {
+    render(ConversationContainer, {
+      global: {
+        plugins: [createTestingPinia({ stubActions: false, createSpy: vi.fn })],
+      },
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'exit symbol', hidden: true }),
+    ).toBeInTheDocument();
+  });
+
   test('ends conversation correctly', async () => {
     const { container } = render(ConversationContainer, {
       global: {

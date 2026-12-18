@@ -291,6 +291,7 @@ describe('ClientOverlayWrapper.vue', () => {
 
       const exitButton = container.querySelector('.cont_exit');
       expect(exitButton).toBeInTheDocument();
+      expect(exitButton?.tagName).toBe('BUTTON');
     });
   });
 
@@ -457,8 +458,8 @@ describe('ClientOverlayWrapper.vue', () => {
       const exitButton = container.querySelector('.cont_exit');
 
       expect(exitButton).toBeInTheDocument();
-      expect(exitButton).toBeInstanceOf(HTMLImageElement);
-      expect((exitButton as HTMLImageElement).src).toContain(
+      expect(exitButton).toBeInstanceOf(HTMLButtonElement);
+      expect(exitButton?.querySelector('img')?.src).toContain(
         '/images/exit.png',
       );
     });

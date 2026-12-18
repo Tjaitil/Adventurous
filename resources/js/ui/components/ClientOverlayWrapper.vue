@@ -3,14 +3,18 @@
   <div>
     <div v-show="isOpen" id="news"></div>
     <div v-show="isOpen" id="news_content" class="app-surface gap-x-2">
-      <img
+      <button
+        type="button"
         class="cont_exit absolute top-4 right-4"
-        src="/images/exit.png"
-        :alt="$t('Close icon')"
-        width="20px"
-        height="20px"
         @click="internalClose"
-      />
+      >
+        <img
+          src="/images/exit.png"
+          :alt="$t('Close icon')"
+          width="20px"
+          height="20px"
+        />
+      </button>
       <div class="flex grow">
         <div id="news_content_side_panel" class="hidden w-1/4"></div>
         <div id="news_content_main_content" class="mt-2 mb-2 grow">
