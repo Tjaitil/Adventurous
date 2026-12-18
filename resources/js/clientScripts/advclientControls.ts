@@ -11,6 +11,7 @@ export type Control =
   | 'PLAYER_TOGGLE_ATTACK_MODE'
   | 'PLAYER_ATTACK'
   | 'PLAYER_BLOCK'
+  | 'PLAYER_OPEN_MAP'
   | 'MENU_CLOSE'
   | 'MENU_NAVIGATE_UP'
   | 'MENU_NAVIGATE_DOWN'
@@ -77,6 +78,7 @@ const createBindings = (): ControlBindings => ({
   },
   PLAYER_ATTACK: { label: 'Attack', binding: 'a', group: 'client' },
   PLAYER_BLOCK: { label: 'Block', binding: 'q', group: 'client' },
+  PLAYER_OPEN_MAP: { label: 'Open Map', binding: 'm', group: 'client' },
   MENU_CLOSE: { label: 'Close', binding: 'escape', group: 'menu' },
   MENU_NAVIGATE_UP: {
     label: 'Navigate Up',
