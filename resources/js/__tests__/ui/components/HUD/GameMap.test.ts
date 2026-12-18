@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/vue';
+import { fireEvent, render, screen } from '@testing-library/vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import { nextTick } from 'vue';
@@ -50,6 +50,21 @@ const mapContainer = (): HTMLElement =>
   document.getElementById('map_container') as HTMLElement;
 
 describe('gameMap.vue', () => {
+  it('closes with the close button', async () => {
+    expect.hasAssertions();
+
+    renderGameMap();
+    const mapStore = useMapStore();
+    mapStore.toggleMapVisibility(true);
+    await nextTick();
+
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Close', hidden: true }),
+    );
+
+    expect(mapStore.isMapVisible).toBe(false);
+  });
+
   it('closes map when clicking outside', async () => {
     expect.hasAssertions();
 

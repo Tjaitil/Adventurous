@@ -1,11 +1,12 @@
 <template>
   <div class="w-full">
-    <img
+    <button
+      type="button"
       class="cont_exit absolute h-4 w-4"
-      src="images/exit.png"
-      alt="exit symbol"
       @click="emit('exit-conversation')"
-    />
+    >
+      <img class="h-full w-full" src="images/exit.png" alt="exit symbol" />
+    </button>
     <h3
       id="conversation-header"
       class="border-primary-900 min-h-10 border-b-2 py-1 text-xl"
