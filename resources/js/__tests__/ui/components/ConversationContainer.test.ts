@@ -259,6 +259,18 @@ describe('ConversationContainer.vue', () => {
     });
   });
 
+  test('the exit symbol is a button', () => {
+    render(ConversationContainer, {
+      global: {
+        plugins: [createTestingPinia({ stubActions: false, createSpy: vi.fn })],
+      },
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'exit symbol', hidden: true }),
+    ).toBeInTheDocument();
+  });
+
   test('ends conversation correctly', async () => {
     const { container } = render(ConversationContainer, {
       global: {
@@ -295,7 +307,7 @@ describe('Closing the conversation', () => {
     });
     container.insertAdjacentHTML(
       'beforeend',
-      '<canvas id="game_canvas" tabindex="-1"></canvas>',
+      '<div data-game-surface tabindex="-1"></div>',
     );
     useConversationStore().triggerLoadConversation('Pesr');
     await waitFor(() => {
@@ -305,8 +317,16 @@ describe('Closing the conversation', () => {
     return container.querySelector('#conversation-container');
   };
 
+  test('focuses the conversation on open', async () => {
+    const conversation = await openConversation();
+
+    await waitFor(() => {
+      expect(conversation).toHaveFocus();
+    });
+  });
+
   test.each(['escape', 'exit button'])(
-    'closes with %s and focuses the game canvas',
+    'closes with %s and focuses the game surface',
     async method => {
       const conversation = await openConversation();
 
@@ -317,7 +337,7 @@ describe('Closing the conversation', () => {
       }
 
       expect(conversation).toHaveClass('invisible');
-      expect(document.getElementById('game_canvas')).toHaveFocus();
+      expect(document.querySelector('[data-game-surface]')).toHaveFocus();
       expect(endedListener).toHaveBeenCalled();
     },
   );

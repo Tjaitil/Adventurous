@@ -291,6 +291,7 @@ describe('ClientOverlayWrapper.vue', () => {
 
       const exitButton = container.querySelector('.cont_exit');
       expect(exitButton).toBeInTheDocument();
+      expect(exitButton?.tagName).toBe('BUTTON');
     });
   });
 
@@ -306,6 +307,14 @@ describe('ClientOverlayWrapper.vue', () => {
       });
       return container as HTMLElement;
     };
+
+    test('focuses the overlay on open', async () => {
+      const container = await openOverlay();
+
+      await waitFor(() => {
+        expect(container.querySelector('#news_content')).toHaveFocus();
+      });
+    });
 
     test('closes the overlay', async () => {
       const container = await openOverlay();
@@ -331,12 +340,12 @@ describe('ClientOverlayWrapper.vue', () => {
     });
 
     test.each(['escape', 'close button'])(
-      'focuses the game canvas after closing with %s',
+      'focuses the game surface after closing with %s',
       async method => {
         await openOverlay();
         document.body.insertAdjacentHTML(
           'beforeend',
-          '<canvas id="game_canvas" tabindex="-1"></canvas>',
+          '<div data-game-surface tabindex="-1"></div>',
         );
 
         if (method === 'escape') {
@@ -345,7 +354,7 @@ describe('ClientOverlayWrapper.vue', () => {
           await fireEvent.click(screen.getByAltText('Close icon'));
         }
 
-        expect(document.getElementById('game_canvas')).toHaveFocus();
+        expect(document.querySelector('[data-game-surface]')).toHaveFocus();
       },
     );
 
@@ -457,8 +466,8 @@ describe('ClientOverlayWrapper.vue', () => {
       const exitButton = container.querySelector('.cont_exit');
 
       expect(exitButton).toBeInTheDocument();
-      expect(exitButton).toBeInstanceOf(HTMLImageElement);
-      expect((exitButton as HTMLImageElement).src).toContain(
+      expect(exitButton).toBeInstanceOf(HTMLButtonElement);
+      expect(exitButton?.querySelector('img')?.src).toContain(
         '/images/exit.png',
       );
     });

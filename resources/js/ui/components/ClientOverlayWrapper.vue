@@ -2,15 +2,25 @@
 <template>
   <div>
     <div v-show="isOpen" id="news"></div>
-    <div v-show="isOpen" id="news_content" class="app-surface gap-x-2">
-      <img
+    <div
+      v-show="isOpen"
+      id="news_content"
+      ref="newsContent"
+      class="app-surface gap-x-2 outline-none"
+      tabindex="-1"
+    >
+      <button
+        type="button"
         class="cont_exit absolute top-4 right-4"
-        src="/images/exit.png"
-        :alt="$t('Close icon')"
-        width="20px"
-        height="20px"
         @click="internalClose"
-      />
+      >
+        <img
+          src="/images/exit.png"
+          :alt="$t('Close icon')"
+          width="20px"
+          height="20px"
+        />
+      </button>
       <div class="flex grow">
         <div id="news_content_side_panel" class="hidden w-1/4"></div>
         <div id="news_content_main_content" class="mt-2 mb-2 grow">
@@ -55,11 +65,12 @@ import { ClientOverlayInterface } from '@/clientScripts/clientOverlayInterface';
 import { buildingDataPreloader } from '@/ui/services/buildingDataPreloader';
 import StockpilePage from '../buildings/StockpilePage.vue';
 import WorkforceLodgePage from '../buildings/WorkforceLodgePage.vue';
-import { focusGameCanvas } from '../composables/focusGameCanvas';
+import { useFocusOnOpen } from '../composables/useFocusOnOpen';
 import { useEscapeToClose } from '../composables/useEscapeToClose';
 
 const isOpen = ref(false);
 const loadingElement = useTemplateRef('loadingIcon');
+const newsContent = useTemplateRef<HTMLElement>('newsContent');
 const externalContent = ref<HTMLElement | null>(null);
 
 // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
@@ -134,8 +145,9 @@ const internalClose = () => {
   isOpen.value = false;
   externalContent.value = null;
   internalComponent.value = null;
-  focusGameCanvas();
 };
+
+useFocusOnOpen(newsContent, isOpen);
 
 useEscapeToClose(isOpen, () => {
   internalClose();
