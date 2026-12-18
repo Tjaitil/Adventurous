@@ -254,11 +254,7 @@ export class Game {
       viewport.adjustViewport(Game.properties.xbase, Game.properties.ybase);
 
       Game.input.attach();
-      Game.input.onPress('PLAYER_PAUSE', () => {
-        if (Game.properties.gameState !== 'conversation') {
-          pauseManager.togglePause();
-        }
-      });
+      Game.input.onPress('PLAYER_PAUSE', () => pauseManager.togglePause());
 
       GamePieces.player.events.on('death', () => {
         setTimeout(() => {
@@ -312,8 +308,6 @@ export class Game {
         return false;
       }
       // World actions first, so entering a building stops movement this frame
-      // The overlay is a menu, which takes over the keys while open
-      Game.input.setScope(Game.properties.inBuilding ? 'menu' : 'client');
       inputHandler.handleInput(Game.input);
       GamePieces.player.handleInput(Game.input, Game.properties.inBuilding);
 

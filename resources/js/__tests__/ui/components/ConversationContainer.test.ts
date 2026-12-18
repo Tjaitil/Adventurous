@@ -7,6 +7,7 @@ import {
   afterEach,
   beforeEach,
   type Mock,
+  beforeAll,
 } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import ConversationContainer from '@/ui/components/ConversationContainer.vue';
@@ -17,6 +18,14 @@ import { handleConversationCallback } from '@/clientScripts/conversationHandler'
 import { gameEventBus } from '@/gameEventsBus';
 import { PesrSelectLocationResponse } from '@/mocks/responses/conversations/Pesr';
 import { openZinsStoreResponse } from '@/mocks/responses/conversations/Zins';
+import { input } from '@/clientScripts/advclientControls';
+
+const menuRoot = (): HTMLElement =>
+  document.querySelector('#conversation-container') as HTMLElement;
+
+beforeAll(() => {
+  input.attach();
+});
 
 vi.mock('@/CustomFetchApi', () => {
   return {
@@ -331,7 +340,7 @@ describe('Closing the conversation', () => {
       const conversation = await openConversation();
 
       if (method === 'escape') {
-        await fireEvent.keyDown(document.body, { key: 'Escape' });
+        await fireEvent.keyDown(menuRoot(), { key: 'Escape' });
       } else {
         await fireEvent.click(screen.getByAltText('exit symbol'));
       }
@@ -346,7 +355,7 @@ describe('Closing the conversation', () => {
     const conversation = await openConversation();
     conversation?.insertAdjacentHTML('beforeend', '<div role="menu"></div>');
 
-    await fireEvent.keyDown(document.body, { key: 'Escape' });
+    await fireEvent.keyDown(menuRoot(), { key: 'Escape' });
 
     expect(conversation).not.toHaveClass('invisible');
   });
@@ -358,7 +367,7 @@ describe('Closing the conversation', () => {
       },
     });
 
-    await fireEvent.keyDown(document.body, { key: 'Escape' });
+    await fireEvent.keyDown(menuRoot(), { key: 'Escape' });
 
     expect(endedListener).not.toHaveBeenCalled();
   });

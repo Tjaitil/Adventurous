@@ -238,7 +238,9 @@ describe('Player movement is blocked when inBuilding or conversation is active',
 
   test('xMovement stays 0 when inBuilding is true, even with movement key held', () => {
     // Frame 1 — not in building, player moves right
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
     Game.update(16.67);
     const xAfterFrame1 = player.xMovement;
     expect(xAfterFrame1).toBeGreaterThan(0); // confirm movement happened
@@ -252,7 +254,9 @@ describe('Player movement is blocked when inBuilding or conversation is active',
   });
 
   test('xMovement stays 0 when conversation is active, even with movement key held', () => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
     Game.update(16.67);
     expect(player.xMovement).toBeGreaterThan(0); // confirm movement happened
 
@@ -267,30 +271,21 @@ describe('Player movement is blocked when inBuilding or conversation is active',
     mocks.handleInput.mockImplementationOnce(() => {
       Game.properties.inBuilding = true;
     });
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
 
     Game.update(16.67);
 
     expect(player.xMovement).toBe(0);
   });
 
-  test('uses the menu input scope while in a building', () => {
-    const setScope = vi.spyOn(Game.input, 'setScope');
-
-    Game.properties.inBuilding = true;
-    Game.update(16.67);
-    expect(setScope).toHaveBeenLastCalledWith('menu');
-
-    Game.properties.inBuilding = false;
-    Game.update(33.34);
-    expect(setScope).toHaveBeenLastCalledWith('client');
-    setScope.mockRestore();
-  });
-
   test('xMovement updates when not in building', () => {
     Game.properties.inBuilding = false;
 
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    );
     Game.update(16.67);
 
     expect(player.xMovement).toBeGreaterThan(0);
