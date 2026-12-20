@@ -66,15 +66,17 @@ const moveHighlight = (rowOffset: number, columnOffset: number) => {
   instance.highlightItem(items[targetIndex].value);
 };
 
-const arrowKeyOffsets: Record<string, [row: number, column: number]> = {
-  ArrowDown: [1, 0],
-  ArrowUp: [-1, 0],
-  ArrowRight: [0, 1],
-  ArrowLeft: [0, -1],
-};
+const arrowKeyOffsets: Partial<Record<string, [row: number, column: number]>> =
+  {
+    ArrowDown: [1, 0],
+    ArrowUp: [-1, 0],
+    ArrowRight: [0, 1],
+    ArrowLeft: [0, -1],
+  };
 
 const onKeydownCapture = (event: KeyboardEvent) => {
   const offsets = arrowKeyOffsets[event.key];
+  if (!offsets) return;
 
   event.preventDefault();
   event.stopPropagation();
