@@ -56,8 +56,12 @@ export class Input<TControl extends string> {
     this.preHandleKeydown = options.preHandleKeydown ?? (() => true);
   }
 
-  public attach(target: Window = window): void {
-    target.addEventListener('keydown', this.handleKeyDown);
+  /**
+   * @param capture Receive keydown before the elements below the target, so
+   * `preHandleKeydown` sees the page as it was when the key was pressed
+   */
+  public attach(target: Window = window, capture = false): void {
+    target.addEventListener('keydown', this.handleKeyDown, capture);
     target.addEventListener('keyup', this.handleKeyUp);
     // Keyup is never received for keys let go outside the window
     target.addEventListener('blur', this.reset);

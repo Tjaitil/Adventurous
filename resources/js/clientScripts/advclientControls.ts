@@ -11,6 +11,7 @@ export type Control =
   | 'PLAYER_TOGGLE_ATTACK_MODE'
   | 'PLAYER_ATTACK'
   | 'PLAYER_BLOCK'
+  | 'MENU_CLOSE'
   | 'MENU_NAVIGATE_UP'
   | 'MENU_NAVIGATE_DOWN'
   | 'MENU_NAVIGATE_LEFT'
@@ -20,6 +21,17 @@ export type Control =
 export type Scope = 'client' | 'menu';
 
 type ControlBindings = KeyBindings<Control> & Record<Control, { group: Scope }>;
+
+/** Open elements that consume Escape themselves */
+const ESCAPE_OWNERS_SELECTOR =
+  '[role=combobox][aria-expanded=true], [role=menu], [role=dialog]';
+
+/** The game owns the keys while focus is on the page or the game surface */
+const scopeOfTarget = (target: EventTarget | null): Scope =>
+  target === document.body ||
+  (target instanceof Element && target.closest('[data-game-surface]') !== null)
+    ? 'client'
+    : 'menu';
 
 /** Keys which would otherwise scroll the page */
 const scrollKeys = new Set([
@@ -65,6 +77,7 @@ const createBindings = (): ControlBindings => ({
   },
   PLAYER_ATTACK: { label: 'Attack', binding: 'a', group: 'client' },
   PLAYER_BLOCK: { label: 'Block', binding: 'q', group: 'client' },
+  MENU_CLOSE: { label: 'Close', binding: 'escape', group: 'menu' },
   MENU_NAVIGATE_UP: {
     label: 'Navigate Up',
     binding: 'arrowup',
@@ -90,7 +103,8 @@ const createBindings = (): ControlBindings => ({
 /**
  * The controls of the game. Controls belong to a scope, and only respond while
  * their scope is the active one: arrow keys move the player in `client` and
- * navigate in `menu`.
+ * navigate in `menu`. The scope follows where focus is: on the game surface the
+ * game owns the keys, anywhere else a menu does.
  */
 export class AdvclientControls {
   private scope: Scope = 'client';
@@ -107,15 +121,13 @@ export class AdvclientControls {
     return this.bindings;
   }
 
-  public attach(target?: Window): void {
-    this.input.attach(target);
-  }
-
-  public setScope(scope: Scope): void {
-    if (scope === this.scope) return;
-    this.scope = scope;
-    // A press made in one scope must not act in the next
-    this.input.clearPressed();
+  public attach(target: Window = window): void {
+    // Capture, so open elements which consume Escape are seen before they close
+    this.input.attach(target, true);
+    // Keys held on one side must not carry over to the other
+    target.addEventListener('focusin', event =>
+      this.setScope(scopeOfTarget(event.target)),
+    );
   }
 
   public isHeld(control: Control): boolean {
@@ -152,8 +164,22 @@ export class AdvclientControls {
     return this.bindings[control].group === this.scope;
   }
 
+  private setScope(scope: Scope): void {
+    if (scope === this.scope) return;
+    this.scope = scope;
+    this.input.reset();
+  }
+
   private preHandleKeydown(event: KeyboardEvent): boolean {
-    // Other scopes, such as menus, use these keys to scroll and navigate
+    this.setScope(scopeOfTarget(event.target));
+
+    if (
+      event.key === 'Escape' &&
+      document.querySelector(ESCAPE_OWNERS_SELECTOR) !== null
+    ) {
+      return false;
+    }
+    // Menus use these keys to scroll and navigate
     if (this.scope === 'client' && scrollKeys.has(event.key.toLowerCase())) {
       event.preventDefault();
     }
