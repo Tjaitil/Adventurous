@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { useMapStore } from '@/ui/stores/MapStore';
 
 const mocks = vi.hoisted(() => ({
   game: { properties: { inBuilding: false } },
@@ -95,5 +97,21 @@ describe('inputHandler.handleInput', () => {
 
     expect(action).toHaveBeenCalledOnce();
     action.mockRestore();
+  });
+
+  test('opens the map on PLAYER_OPEN_MAP', () => {
+    setActivePinia(createPinia());
+
+    inputHandler.handleInput(createInput('PLAYER_OPEN_MAP'));
+
+    expect(useMapStore().isMapVisible).toBe(true);
+  });
+
+  test('leaves the map closed without a press', () => {
+    setActivePinia(createPinia());
+
+    inputHandler.handleInput(createInput('PLAYER_ATTACK'));
+
+    expect(useMapStore().isMapVisible).toBe(false);
   });
 });
