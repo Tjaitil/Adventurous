@@ -2,16 +2,7 @@ import { describe, expect, test, beforeEach, vi } from 'vitest';
 import { MovingGameObject } from '@/gamepieces/MovingGameObject';
 import type { SpatialGrid, SpatialObject } from '@/engine/SpatialGrid';
 
-vi.mock('@/clientScripts/controls', () => ({
-  controls: {
-    playerLeft: false,
-    playerRight: false,
-    playerUp: false,
-    playerDown: false,
-  },
-}));
-
-import { controls } from '@/clientScripts/controls';
+import { input } from '@/clientScripts/advclientControls';
 
 class TestMovingObject extends MovingGameObject {
   id = 1;
@@ -42,7 +33,9 @@ class TestMovingObject extends MovingGameObject {
 }
 
 function makeGrid(candidates: SpatialObject[]) {
-  return { query: vi.fn(() => candidates) } as unknown as SpatialGrid<SpatialObject>;
+  return {
+    query: vi.fn(() => candidates),
+  } as unknown as SpatialGrid<SpatialObject>;
 }
 
 function makeCandidate(overrides: Partial<SpatialObject> = {}): SpatialObject {
@@ -60,15 +53,12 @@ describe('MovingGameObject.collisionCheck', () => {
   let obj: TestMovingObject;
 
   beforeEach(() => {
+    vi.restoreAllMocks();
     obj = new TestMovingObject();
     obj.diameterLeft = 0;
     obj.diameterUp = 0;
     obj.diameterRight = 10;
     obj.diameterDown = 10;
-    controls.playerLeft = false;
-    controls.playerRight = false;
-    controls.playerUp = false;
-    controls.playerDown = false;
   });
 
   test('leaves all directions unblocked when there are no candidates', () => {
@@ -253,14 +243,16 @@ describe('MovingGameObject.collisionCheck', () => {
       obj.type = 'Player';
     });
 
-    test('zeroes speedX when controls.playerLeft is held and left is blocked', () => {
+    test('zeroes speedX when left is held and left is blocked', () => {
       const candidate = makeCandidate({
         diameterRight: obj.diameterLeft - MovingGameObject.TOUCH_TOLERANCE,
         diameterUp: 0,
         diameterDown: 10,
         diameterLeft: -10,
       });
-      controls.playerLeft = true;
+      vi.spyOn(input, 'isHeld').mockImplementation(
+        control => control === 'PLAYER_MOVE_LEFT',
+      );
       obj.speedX = -5;
 
       obj.collisionCheck(makeGrid([candidate]));
@@ -275,7 +267,7 @@ describe('MovingGameObject.collisionCheck', () => {
         diameterDown: 10,
         diameterLeft: -10,
       });
-      controls.playerLeft = false;
+      vi.spyOn(input, 'isHeld').mockReturnValue(false);
       obj.speedX = -5;
 
       obj.collisionCheck(makeGrid([candidate]));
