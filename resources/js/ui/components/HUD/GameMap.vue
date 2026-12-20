@@ -32,15 +32,14 @@
         />
       </div>
       <h2 id="map_header" class="w-full text-3xl">{{ $t('Local map') }}</h2>
-      <img
+      <button
         id="close_map_button"
+        type="button"
         class="cont_exit"
-        src="/images/exit.png"
-        width="20px"
-        height="20px"
-        alt="Close"
         @click="mapStore.toggleMapVisibility()"
-      />
+      >
+        <img src="/images/exit.png" width="20px" height="20px" alt="Close" />
+      </button>
       <div
         id="map_icon_list"
         class="w bg-primary-500 absolute top-[64px] z-50 max-w-[180px] text-left transition-all duration-200"
