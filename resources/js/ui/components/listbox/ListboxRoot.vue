@@ -18,6 +18,10 @@ import {
   ListboxRoot as RekaListboxRoot,
 } from 'reka-ui';
 import { useTemplateRef } from 'vue';
+import {
+  keyBindings,
+  type Control,
+} from '@/clientScripts/advclientKeyBindings';
 
 defineOptions({ inheritAttrs: false });
 
@@ -39,9 +43,13 @@ const getColumnCount = (elements: HTMLElement[]): number => {
   return columns === -1 ? elements.length : columns;
 };
 
-const moveHighlight = (rowOffset: number, columnOffset: number) => {
+type Offsets = [row: number, column: number];
+
+const moveHighlight = (offsets: Offsets | undefined) => {
   const instance = listboxRootRef.value;
-  if (!instance) return;
+  if (!instance || !offsets) return;
+
+  const [rowOffset, columnOffset] = offsets;
 
   const items = instance.getItems();
   if (!items.length) return;
@@ -66,20 +74,31 @@ const moveHighlight = (rowOffset: number, columnOffset: number) => {
   instance.highlightItem(items[targetIndex].value);
 };
 
-const arrowKeyOffsets: Partial<Record<string, [row: number, column: number]>> =
-  {
-    ArrowDown: [1, 0],
-    ArrowUp: [-1, 0],
-    ArrowRight: [0, 1],
-    ArrowLeft: [0, -1],
-  };
+const navigation: { control: Control; offsets: Offsets }[] = [
+  { control: 'MENU_NAVIGATE_DOWN', offsets: [1, 0] },
+  { control: 'MENU_NAVIGATE_UP', offsets: [-1, 0] },
+  { control: 'MENU_NAVIGATE_RIGHT', offsets: [0, 1] },
+  { control: 'MENU_NAVIGATE_LEFT', offsets: [0, -1] },
+];
+
+const getNavigationOffsets = (event: KeyboardEvent) =>
+  navigation.find(({ control }) => keyBindings.matches(control, event))
+    ?.offsets;
+
+/** Reka navigates on these itself, the controls decide instead */
+const nativeNavigationKeys = new Set([
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+]);
 
 const onKeydownCapture = (event: KeyboardEvent) => {
-  const offsets = arrowKeyOffsets[event.key];
-  if (!offsets) return;
+  const offsets = getNavigationOffsets(event);
+  if (!offsets && !nativeNavigationKeys.has(event.key)) return;
 
   event.preventDefault();
   event.stopPropagation();
-  moveHighlight(...offsets);
+  moveHighlight(offsets);
 };
 </script>

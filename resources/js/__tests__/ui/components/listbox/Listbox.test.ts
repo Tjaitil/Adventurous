@@ -1,8 +1,9 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, test } from 'vitest';
 import { h } from 'vue';
 import ListboxRoot from '@/ui/components/listbox/ListboxRoot.vue';
 import ListboxItem from '@/ui/components/listbox/ListboxItem.vue';
+import { keyBindings } from '@/clientScripts/advclientKeyBindings';
 import { mockGridLayout } from '@/__tests__/mocks/gridLayout';
 
 const items = ['wheat', 'corn', 'barley'];
@@ -80,6 +81,30 @@ describe('ListboxRoot + ListboxItem', () => {
     const options = wrapper.findAll('[role="option"]');
     expect(options[0].attributes('tabindex')).toBe('0');
     expect(options[1].attributes('tabindex')).toBe('-1');
+  });
+
+  test('navigates with the rebound menu controls instead of the arrow keys', async () => {
+    keyBindings.setKeyBinding(['MENU_NAVIGATE_DOWN', 's']);
+    try {
+      const wrapper = mountListbox();
+      const listbox = wrapper.find('[role="listbox"]');
+      const highlightedIndex = () =>
+        wrapper
+          .findAll('[role="option"]')
+          .findIndex(
+            option => option.attributes('data-highlighted') !== undefined,
+          );
+      await flushPromises();
+      const initialIndex = highlightedIndex();
+
+      await listbox.trigger('keydown', { key: 'ArrowDown' });
+      expect(highlightedIndex()).toBe(initialIndex);
+
+      await listbox.trigger('keydown', { key: 's' });
+      expect(highlightedIndex()).toBe(initialIndex + 1);
+    } finally {
+      keyBindings.setKeyBinding(['MENU_NAVIGATE_DOWN', 'arrowdown']);
+    }
   });
 
   test('left/right do nothing in a single-column list', async () => {
