@@ -1,12 +1,4 @@
-import {
-  describe,
-  test,
-  expect,
-  beforeAll,
-  beforeEach,
-  afterEach,
-  vi,
-} from 'vitest';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import type { RenderResult } from '@testing-library/vue';
 import { render, screen, waitFor, fireEvent } from '@testing-library/vue';
 import { createPinia } from 'pinia';
@@ -15,14 +7,9 @@ import ClientOverlayWrapper from '@/ui/components/ClientOverlayWrapper.vue';
 import { gameEventBus } from '@/gameEventsBus';
 import { i18n } from '@/ui/main';
 import { ClientOverlayInterface } from '@/clientScripts/clientOverlayInterface';
-import { input } from '@/clientScripts/advclientControls';
 
 const overlayRoot = (): HTMLElement =>
   document.querySelector('#news_content') as HTMLElement;
-
-beforeAll(() => {
-  input.attach();
-});
 
 interface RenderOptions {
   stubs?: Record<string, unknown>;

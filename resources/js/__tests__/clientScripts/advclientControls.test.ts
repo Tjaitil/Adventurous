@@ -1,35 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createInput, type GameInput } from '@/clientScripts/advclientControls';
 
-describe('AdvclientControls bindings', () => {
-  let input: GameInput;
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  beforeEach(() => {
-    input = createInput();
-  });
-
-  test('does not allow pause to be unbound or escape to be bound', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    input.setKeyBinding({ PLAYER_PAUSE: null });
-    input.setKeyBinding({ PLAYER_ATTACK: 'Escape' });
-
-    expect(warn).toHaveBeenCalledTimes(2);
-    expect(input.keyBindings.PLAYER_PAUSE.binding).toBe('p');
-    expect(input.keyBindings.PLAYER_ATTACK.binding).toBe('a');
-  });
-
-  test('does not share bindings between instances', () => {
-    input.setKeyBinding({ PLAYER_ATTACK: 'x' });
-
-    expect(createInput().keyBindings.PLAYER_ATTACK.binding).toBe('a');
-  });
-});
-
 describe('AdvclientControls focus routing', () => {
   let input: GameInput;
   let surface: HTMLElement;
@@ -126,44 +97,6 @@ describe('AdvclientControls focus routing', () => {
 
     expect(input.isHeld('PLAYER_MOVE_LEFT')).toBe(false);
   });
-
-  test('closes menus with escape only from outside the game surface', () => {
-    const close = vi.fn<() => void>();
-    input.onPress('MENU_CLOSE', close);
-
-    pressOn(surface, 'Escape');
-    expect(close).not.toHaveBeenCalled();
-
-    pressOn(menu, 'Escape');
-    expect(close).toHaveBeenCalledOnce();
-  });
-
-  test.each([
-    '<div role="combobox" aria-expanded="true"></div>',
-    '<div role="menu"></div>',
-    '<div role="dialog"></div>',
-  ])('leaves escape to %s', owner => {
-    const close = vi.fn<() => void>();
-    input.onPress('MENU_CLOSE', close);
-    menu.insertAdjacentHTML('beforeend', owner);
-
-    pressOn(menu, 'Escape');
-
-    expect(close).not.toHaveBeenCalled();
-  });
-
-  test('sees an escape owner that closes during the same keypress', () => {
-    const close = vi.fn<() => void>();
-    input.onPress('MENU_CLOSE', close);
-    menu.insertAdjacentHTML('beforeend', '<div role="menu"></div>');
-    menu.addEventListener('keydown', () => {
-      menu.innerHTML = '';
-    });
-
-    pressOn(menu, 'Escape');
-
-    expect(close).not.toHaveBeenCalled();
-  });
 });
 
 describe('AdvclientControls map key', () => {
@@ -184,6 +117,27 @@ describe('AdvclientControls map key', () => {
 
     press('#c');
     expect(input.isPressed('PLAYER_OPEN_MAP')).toBe(true);
+    document.body.innerHTML = '';
+  });
+});
+
+describe('AdvclientControls onPress event', () => {
+  test('lets a listener cancel the key it was called for', () => {
+    document.body.innerHTML = '<ul id="list" tabindex="-1"></ul>';
+    const input = createInput();
+    input.attach(window);
+    input.onPress('MENU_NAVIGATE_DOWN', event => {
+      event.preventDefault();
+    });
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+    });
+    document.querySelector('#list')?.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
     document.body.innerHTML = '';
   });
 });

@@ -1,15 +1,6 @@
-import {
-  describe,
-  test,
-  expect,
-  beforeAll,
-  beforeEach,
-  afterEach,
-  vi,
-} from 'vitest';
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { fireEvent } from '@testing-library/vue';
 import { effectScope, ref, type EffectScope } from 'vue';
-import { input } from '@/clientScripts/advclientControls';
 import { useEscapeToClose } from '@/ui/composables/useEscapeToClose';
 
 describe('useEscapeToClose', () => {
@@ -17,10 +8,6 @@ describe('useEscapeToClose', () => {
   const close = vi.fn();
   let scope: EffectScope;
   let menu: HTMLElement;
-
-  beforeAll(() => {
-    input.attach();
-  });
 
   beforeEach(() => {
     isOpen.value = true;
@@ -61,10 +48,15 @@ describe('useEscapeToClose', () => {
     expect(close).not.toHaveBeenCalled();
   });
 
-  test('does nothing while the game has the focus', async () => {
-    await fireEvent.keyDown(document.body, { key: 'Escape' });
+  test('closes on escape from the game surface too', async () => {
+    const surface = document.createElement('div');
+    surface.dataset.gameSurface = '';
+    surface.tabIndex = -1;
+    document.body.append(surface);
 
-    expect(close).not.toHaveBeenCalled();
+    await fireEvent.keyDown(surface, { key: 'Escape' });
+
+    expect(close).toHaveBeenCalledOnce();
   });
 
   test('stops listening when its scope is disposed', async () => {
@@ -81,6 +73,17 @@ describe('useEscapeToClose', () => {
     '<div role="dialog"></div>',
   ])('leaves escape to %s', async owner => {
     menu.insertAdjacentHTML('beforeend', owner);
+
+    await fireEvent.keyDown(menu, { key: 'Escape' });
+
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  test('sees an escape owner that closes during the same keypress', async () => {
+    menu.insertAdjacentHTML('beforeend', '<div role="menu"></div>');
+    menu.addEventListener('keydown', () => {
+      menu.innerHTML = '';
+    });
 
     await fireEvent.keyDown(menu, { key: 'Escape' });
 

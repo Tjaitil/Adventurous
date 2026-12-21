@@ -1,13 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/vue';
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import { nextTick } from 'vue';
 import { createPinia, setActivePinia } from 'pinia';
@@ -16,7 +8,6 @@ import { useMapStore } from '@/ui/stores/MapStore';
 import { i18n } from '@/ui/main';
 import { gameQuery } from '@/gameQuery';
 import { reportError } from '@/ui/errorReporting';
-import { input } from '@/clientScripts/advclientControls';
 
 vi.mock(import('@/ui/errorReporting'), () => ({
   reportError: vi.fn<(error: unknown) => void>(),
@@ -32,10 +23,6 @@ const providePlayerPosition = (position: {
 }) => {
   unregisters.push(gameQuery.provide('PLAYER_POSITION', () => position));
 };
-
-beforeAll(() => {
-  input.attach();
-});
 
 beforeEach(() => {
   vi.clearAllMocks();
