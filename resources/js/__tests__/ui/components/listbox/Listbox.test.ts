@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { h } from 'vue';
 import ListboxRoot from '@/ui/components/listbox/ListboxRoot.vue';
 import ListboxItem from '@/ui/components/listbox/ListboxItem.vue';
@@ -191,6 +191,187 @@ describe('ListboxRoot + ListboxItem', () => {
     await flushPromises();
 
     expect(highlightedOuter()).toBe(initialIndex);
+  });
+
+  test('Space typed in a nested element does not select the item', async () => {
+    const onUpdate = vi.fn();
+    const wrapper = mount(ListboxRoot, {
+      attachTo: document.body,
+      props: { modelValue: null, 'onUpdate:modelValue': onUpdate },
+      slots: {
+        default: () =>
+          items.map(item =>
+            h(ListboxItem, { key: item, value: item }, () => [
+              item,
+              h('input', { id: `input-${item}` }),
+            ]),
+          ),
+      },
+    });
+    await flushPromises();
+
+    const event = new KeyboardEvent('keydown', {
+      key: ' ',
+      code: 'Space',
+      bubbles: true,
+      cancelable: true,
+    });
+    wrapper.get('#input-wheat').element.dispatchEvent(event);
+    await flushPromises();
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  describe('with disabled items', () => {
+    const mountWithDisabled = async (
+      entries: { value: string; disabled?: boolean }[],
+      columns: number,
+    ) => {
+      const wrapper = mount(ListboxRoot, {
+        attachTo: document.body,
+        props: { modelValue: null, 'onUpdate:modelValue': () => {} },
+        slots: {
+          default: () =>
+            entries.map(({ value, disabled }) =>
+              h(ListboxItem, { key: value, value, disabled }, () => value),
+            ),
+        },
+      });
+      mockGridLayout(
+        wrapper
+          .findAll('[role="option"]')
+          .map(option => option.element as HTMLElement),
+        columns,
+      );
+      await flushPromises();
+      return wrapper;
+    };
+
+    const highlightedValue = (wrapper: ReturnType<typeof mount>) =>
+      wrapper
+        .findAll('[role="option"]')
+        .find(option => option.attributes('data-highlighted') !== undefined)
+        ?.text();
+
+    const pressAndCollect = async (
+      wrapper: ReturnType<typeof mount>,
+      key: string,
+      times: number,
+    ) => {
+      const listbox = wrapper.get('[role="listbox"]');
+      const highlighted: (string | undefined)[] = [highlightedValue(wrapper)];
+      for (let press = 0; press < times; press++) {
+        await listbox.trigger('keydown', { key });
+        highlighted.push(highlightedValue(wrapper));
+      }
+      return highlighted;
+    };
+
+    test('ArrowDown steps over a disabled item in a list', async () => {
+      const wrapper = await mountWithDisabled(
+        [{ value: 'a' }, { value: 'b', disabled: true }, { value: 'c' }],
+        1,
+      );
+
+      const highlighted = await pressAndCollect(wrapper, 'ArrowDown', 3);
+
+      expect(highlighted).not.toContain('b');
+      expect(highlighted.at(-1)).toBe('c');
+    });
+
+    test('ArrowRight steps over a disabled item in a row', async () => {
+      const wrapper = await mountWithDisabled(
+        [{ value: 'a' }, { value: 'b', disabled: true }, { value: 'c' }],
+        3,
+      );
+
+      const highlighted = await pressAndCollect(wrapper, 'ArrowRight', 3);
+
+      expect(highlighted).not.toContain('b');
+      expect(highlighted.at(-1)).toBe('c');
+    });
+
+    test('ArrowDown keeps its column when an earlier item is disabled', async () => {
+      const wrapper = await mountWithDisabled(
+        [
+          { value: 'a' },
+          { value: 'b', disabled: true },
+          { value: 'c' },
+          { value: 'd' },
+          { value: 'e' },
+          { value: 'f' },
+        ],
+        3,
+      );
+
+      const highlighted = await pressAndCollect(wrapper, 'ArrowDown', 2);
+
+      expect(highlighted).toContain('a');
+      expect(highlighted.at(-1)).toBe('d');
+    });
+
+    test('ArrowDown skips a disabled item below in the same column', async () => {
+      const wrapper = await mountWithDisabled(
+        [
+          { value: 'a' },
+          { value: 'b' },
+          { value: 'c' },
+          { value: 'd', disabled: true },
+          { value: 'e' },
+          { value: 'f' },
+          { value: 'g' },
+          { value: 'h' },
+          { value: 'i' },
+        ],
+        3,
+      );
+
+      const highlighted = await pressAndCollect(wrapper, 'ArrowDown', 3);
+
+      expect(highlighted).not.toContain('d');
+      expect(highlighted.at(-1)).toBe('g');
+    });
+
+    test('starts on the first enabled item when nothing is highlighted', async () => {
+      const wrapper = await mountWithDisabled(
+        [{ value: 'a', disabled: true }, { value: 'b' }, { value: 'c' }],
+        1,
+      );
+      await wrapper.trigger('pointerleave');
+      expect(highlightedValue(wrapper)).toBeUndefined();
+
+      const highlighted = await pressAndCollect(wrapper, 'ArrowDown', 1);
+
+      expect(highlighted.at(-1)).toBe('b');
+    });
+
+    test('starts on the last enabled item going backward', async () => {
+      const wrapper = await mountWithDisabled(
+        [{ value: 'a' }, { value: 'b' }, { value: 'c', disabled: true }],
+        1,
+      );
+      await wrapper.trigger('pointerleave');
+      expect(highlightedValue(wrapper)).toBeUndefined();
+
+      const highlighted = await pressAndCollect(wrapper, 'ArrowUp', 1);
+
+      expect(highlighted.at(-1)).toBe('b');
+    });
+
+    test('does nothing when every item is disabled', async () => {
+      const wrapper = await mountWithDisabled(
+        [
+          { value: 'a', disabled: true },
+          { value: 'b', disabled: true },
+        ],
+        1,
+      );
+
+      const highlighted = await pressAndCollect(wrapper, 'ArrowDown', 1);
+
+      expect(highlighted).toEqual([undefined, undefined]);
+    });
   });
 
   test('left/right do nothing in a single-column list', async () => {

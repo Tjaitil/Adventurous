@@ -46,31 +46,48 @@ const getColumnCount = (elements: HTMLElement[]): number => {
 
 type Offsets = [row: number, column: number];
 
+const isDisabled = (item: { ref: HTMLElement }): boolean =>
+  item.ref.dataset.disabled === '';
+
 const moveHighlight = (offsets: Offsets | undefined) => {
   const instance = listboxRootRef.value;
   if (!instance || !offsets) return;
 
   const [rowOffset, columnOffset] = offsets;
 
-  const items = instance.getItems();
-  if (!items.length) return;
+  const items = instance.getItems(true);
 
   const currentIndex: number = instance.highlightedElement
     ? items.findIndex(item => item.ref === instance.highlightedElement)
     : -1;
 
   if (currentIndex === -1) {
+    const enabledItems = items.filter(item => !isDisabled(item));
     const isForward = rowOffset + columnOffset > 0;
-    instance.highlightItem(items[isForward ? 0 : items.length - 1].value);
+    const first = isForward ? enabledItems[0] : enabledItems.at(-1);
+    if (first) {
+      instance.highlightItem(first.value);
+    }
     return;
   }
 
   const columns = getColumnCount(items.map(item => item.ref));
-  const nextColumn = (currentIndex % columns) + columnOffset;
-  if (nextColumn < 0 || nextColumn >= columns) return;
+  let column = currentIndex % columns;
+  let targetIndex = currentIndex;
 
-  const targetIndex = currentIndex + rowOffset * columns + columnOffset;
-  if (targetIndex < 0 || targetIndex >= items.length) return;
+  // Disabled items keep their place in the grid, the highlight steps over them
+  do {
+    column += columnOffset;
+    targetIndex += rowOffset * columns + columnOffset;
+    if (
+      column < 0 ||
+      column >= columns ||
+      targetIndex < 0 ||
+      targetIndex >= items.length
+    ) {
+      return;
+    }
+  } while (isDisabled(items[targetIndex]));
 
   instance.highlightItem(items[targetIndex].value);
 };
