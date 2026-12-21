@@ -15,9 +15,10 @@ export type KeyBindingRecord<TControl extends string> = Record<
   KeyBinding
 >;
 
-export type BindingMap<TControl extends string> = Partial<
-  Record<TControl, Binding>
->;
+export type BindingChange<TControl extends string> = [
+  control: TControl,
+  binding: Binding,
+];
 
 export interface KeyBindingsOptions<TControl extends string> {
   /** Controls which can never be left without a key */
@@ -41,13 +42,18 @@ export const resolveKey = (event: KeyboardEvent): string => {
 export const isBrowserShortcut = (event: KeyboardEvent, key: string): boolean =>
   event.metaKey || (event.ctrlKey && key !== 'control');
 
+const isKeyOf =
+  <T extends string>(record: Record<T, unknown>) =>
+  (key: string): key is T =>
+    key in record;
+
 /**
  * Which key triggers which control, and the rules for changing it. Knows
  * nothing about listening to the keyboard, so anything which only needs to
  * match an event to a control can use it on its own.
  */
 export class KeyBindings<TControl extends string> {
-  private readonly bindings: KeyBindingRecord<TControl>;
+  private readonly bindings: Map<TControl, KeyBinding>;
   private readonly requiredControls: TControl[];
   private readonly reservedKeys: string[];
 
@@ -55,21 +61,25 @@ export class KeyBindings<TControl extends string> {
     bindings: KeyBindingRecord<TControl>,
     options: KeyBindingsOptions<TControl> = {},
   ) {
-    this.bindings = bindings;
+    this.bindings = new Map(
+      Object.keys(bindings)
+        .filter(isKeyOf(bindings))
+        .map(control => [control, { ...bindings[control] }]),
+    );
     this.requiredControls = options.requiredControls ?? [];
     this.reservedKeys = options.reservedKeys ?? [];
   }
 
   public get(control: TControl): Readonly<KeyBinding> {
-    return this.bindings[control];
+    return this.entry(control);
   }
 
   public keyOf(control: TControl): Binding {
-    return this.bindings[control].binding;
+    return this.entry(control).binding;
   }
 
   public groupOf(control: TControl): string | undefined {
-    return this.bindings[control].group;
+    return this.entry(control).group;
   }
 
   /**
@@ -87,57 +97,40 @@ export class KeyBindings<TControl extends string> {
   }
 
   /**
-   * A key already bound to another control in the same group is moved, with a
-   * console warning. Locked and required controls can not lose their key this
-   * way, and locked controls can not be rebound.
+   * A key can only be bound to one control within a group, so binding a key which is
+   * already bound to another control throws. Locked
+   * controls can not be rebound, and required controls can not be unbound.
    */
-  public setKeyBinding(bindingMap: BindingMap<TControl>): void {
-    for (const [control, binding] of Object.entries(bindingMap) as [
-      TControl,
-      Binding,
-    ][]) {
+  public setKeyBinding(...changes: BindingChange<TControl>[]): void {
+    for (const [control, binding] of changes) {
       const key = binding?.toLowerCase() ?? null;
-      const target = this.bindings[control];
+      const target = this.entry(control);
       if (target.locked) {
-        console.warn(`"${target.label}" can not be rebound`);
-        continue;
+        throw new Error(`"${target.label}" can not be rebound`);
+      }
+      if (key === null && this.requiredControls.includes(control)) {
+        throw new Error(`"${target.label}" can not be left without a key`);
       }
       if (key !== null && this.reservedKeys.includes(key)) {
-        console.warn(`Key "${key}" is reserved and can not be bound`);
-        continue;
+        throw new Error(`Key "${key}" is reserved and can not be bound`);
       }
 
-      const unbound = this.requiredControls.find(required =>
-        required === control
-          ? key === null
-          : key === this.bindings[required].binding &&
-            target.group === this.bindings[required].group,
+      const owner = [...this.bindings].find(
+        ([other, { group, binding: otherKey }]) =>
+          other !== control && group === target.group && otherKey === key,
       );
-      if (unbound) {
-        console.warn(
-          `"${this.bindings[unbound].label}" can not be left without a key`,
-        );
-        continue;
+      if (key !== null && owner) {
+        throw new Error(`Key "${key}" is already bound to "${owner[1].label}"`);
       }
-      const others = Object.values<KeyBinding>(this.bindings).filter(
-        other => other !== target && other.group === target.group,
-      );
-      const lockedOwner = others.find(
-        other => other.locked && key !== null && other.binding === key,
-      );
-      if (lockedOwner) {
-        console.warn(`"${lockedOwner.label}" can not be left without a key`);
-        continue;
-      }
-      for (const other of others) {
-        if (key !== null && other.binding === key) {
-          console.warn(
-            `Key "${key}" was bound to "${other.label}", moving it to "${target.label}"`,
-          );
-          other.binding = null;
-        }
-      }
-      target.binding = key;
+      this.bindings.set(control, { ...target, binding: key });
     }
+  }
+
+  private entry(control: TControl): KeyBinding {
+    const entry = this.bindings.get(control);
+    if (!entry) {
+      throw new Error(`Unknown control "${control}"`);
+    }
+    return entry;
   }
 }

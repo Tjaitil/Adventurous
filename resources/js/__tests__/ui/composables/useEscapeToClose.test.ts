@@ -49,14 +49,12 @@ describe('useEscapeToClose', () => {
   });
 
   test('closes on escape from the game surface too', async () => {
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      '<div id="surface" data-game-surface tabindex="-1"></div>',
-    );
+    const surface = document.createElement('div');
+    surface.dataset.gameSurface = '';
+    surface.tabIndex = -1;
+    document.body.append(surface);
 
-    await fireEvent.keyDown(document.querySelector('#surface') as Element, {
-      key: 'Escape',
-    });
+    await fireEvent.keyDown(surface, { key: 'Escape' });
 
     expect(close).toHaveBeenCalledOnce();
   });

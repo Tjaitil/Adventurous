@@ -156,13 +156,8 @@ describe('Input', () => {
       expect(preHandleKeydown).toHaveBeenCalledOnce();
     });
   });
-});
 
-describe('Input.onPress event', () => {
-  test('passes the keydown event to the listener', () => {
-    const target = new EventTarget() as Window;
-    const input = new Input(new KeyBindings(createBindings()));
-    input.attach(target);
+  test('passes the keydown event to press listeners', () => {
     const listener = vi.fn<(event: KeyboardEvent) => void>();
     input.onPress('FIRE', listener);
 

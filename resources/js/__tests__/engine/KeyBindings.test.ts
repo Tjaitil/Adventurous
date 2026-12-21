@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { KeyBindings, type KeyBindingRecord } from '@/engine/KeyBindings';
 
 type TestControl =
@@ -24,14 +24,10 @@ describe('KeyBindings', () => {
   let bindings: KeyBindings<TestControl>;
 
   beforeEach(() => {
-    bindings = new KeyBindings(createBindings(), {
+    bindings = new KeyBindings<TestControl>(createBindings(), {
       requiredControls: ['PAUSE'],
       reservedKeys: ['escape'],
     });
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('matches', () => {
@@ -43,14 +39,14 @@ describe('KeyBindings', () => {
     });
 
     test('is false for other keys and unbound controls', () => {
-      bindings.setKeyBinding({ FIRE: null });
+      bindings.setKeyBinding(['FIRE', null]);
 
       expect(bindings.matches('JUMP', keydown({ key: 'b' }))).toBe(false);
       expect(bindings.matches('FIRE', keydown({ key: 'a' }))).toBe(false);
     });
 
     test('follows rebinding', () => {
-      bindings.setKeyBinding({ FIRE: 'k' });
+      bindings.setKeyBinding(['FIRE', 'k']);
 
       expect(bindings.matches('FIRE', keydown({ key: 'a' }))).toBe(false);
       expect(bindings.matches('FIRE', keydown({ key: 'k' }))).toBe(true);
@@ -74,72 +70,72 @@ describe('KeyBindings', () => {
 
   describe('setKeyBinding', () => {
     test('rebinds a control', () => {
-      bindings.setKeyBinding({ JUMP: 'J' });
+      bindings.setKeyBinding(['JUMP', 'J']);
 
       expect(bindings.keyOf('JUMP')).toBe('j');
     });
 
-    test('warns and moves a key already bound in the same group', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    test('refuses a key already bound in the same group', () => {
+      expect(() => bindings.setKeyBinding(['PAUSE', 'a'])).toThrow(
+        'already bound to "Fire"',
+      );
+      expect(bindings.keyOf('PAUSE')).toBe('p');
+      expect(bindings.keyOf('FIRE')).toBe('a');
+    });
 
-      bindings.setKeyBinding({ PAUSE: 'a' });
+    test('allows binding a key once its owner has been unbound', () => {
+      bindings.setKeyBinding(['FIRE', null], ['PAUSE', 'a']);
 
-      expect(warn).toHaveBeenCalledOnce();
       expect(bindings.keyOf('PAUSE')).toBe('a');
       expect(bindings.keyOf('FIRE')).toBeNull();
     });
 
+    test('allows rebinding a control to its own key', () => {
+      bindings.setKeyBinding(['FIRE', 'A']);
+
+      expect(bindings.keyOf('FIRE')).toBe('a');
+    });
+
     test('allows the same key in another group', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      bindings.setKeyBinding(['FIRE', 'arrowdown']);
 
-      bindings.setKeyBinding({ FIRE: 'arrowdown' });
-
-      expect(warn).not.toHaveBeenCalled();
       expect(bindings.keyOf('MENU_DOWN')).toBe('arrowdown');
     });
 
     test('unbinds a control with null', () => {
-      bindings.setKeyBinding({ FIRE: null });
+      bindings.setKeyBinding(['FIRE', null]);
 
       expect(bindings.keyOf('FIRE')).toBeNull();
     });
 
     test('does not allow binding a reserved key', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      bindings.setKeyBinding({ PAUSE: 'Escape' });
-
-      expect(warn).toHaveBeenCalledOnce();
+      expect(() => bindings.setKeyBinding(['PAUSE', 'Escape'])).toThrow(
+        'reserved',
+      );
       expect(bindings.keyOf('PAUSE')).toBe('p');
     });
 
-    test('does not allow a required control to be left without a key', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      bindings.setKeyBinding({ PAUSE: null });
-      bindings.setKeyBinding({ FIRE: 'p' });
-
-      expect(warn).toHaveBeenCalledTimes(2);
+    test('does not allow a required control to be unbound', () => {
+      expect(() => bindings.setKeyBinding(['PAUSE', null])).toThrow(
+        'without a key',
+      );
       expect(bindings.keyOf('PAUSE')).toBe('p');
-      expect(bindings.keyOf('FIRE')).toBe('a');
     });
 
     test('does not allow a locked control to be rebound or unbound', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      bindings.setKeyBinding({ CLOSE: 'z' });
-      bindings.setKeyBinding({ CLOSE: null });
-
-      expect(warn).toHaveBeenCalledTimes(2);
+      expect(() => bindings.setKeyBinding(['CLOSE', 'z'])).toThrow(
+        'can not be rebound',
+      );
+      expect(() => bindings.setKeyBinding(['CLOSE', null])).toThrow(
+        'can not be rebound',
+      );
       expect(bindings.keyOf('CLOSE')).toBe('x');
     });
 
-    test('does not allow another control in the group to take a locked key', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      bindings.setKeyBinding({ MENU_UP: 'x' });
-
-      expect(warn).toHaveBeenCalledOnce();
+    test('refuses the key of a locked control in the same group', () => {
+      expect(() => bindings.setKeyBinding(['MENU_UP', 'x'])).toThrow(
+        'already bound to "Close"',
+      );
       expect(bindings.keyOf('CLOSE')).toBe('x');
       expect(bindings.keyOf('MENU_UP')).toBe('arrowup');
     });
