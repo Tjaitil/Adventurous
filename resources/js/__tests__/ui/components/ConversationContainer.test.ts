@@ -7,7 +7,6 @@ import {
   afterEach,
   beforeEach,
   type Mock,
-  beforeAll,
 } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import ConversationContainer from '@/ui/components/ConversationContainer.vue';
@@ -18,14 +17,9 @@ import { handleConversationCallback } from '@/clientScripts/conversationHandler'
 import { gameEventBus } from '@/gameEventsBus';
 import { PesrSelectLocationResponse } from '@/mocks/responses/conversations/Pesr';
 import { openZinsStoreResponse } from '@/mocks/responses/conversations/Zins';
-import { input } from '@/clientScripts/advclientControls';
 
 const menuRoot = (): HTMLElement =>
   document.querySelector('#conversation-container') as HTMLElement;
-
-beforeAll(() => {
-  input.attach();
-});
 
 vi.mock('@/CustomFetchApi', () => {
   return {

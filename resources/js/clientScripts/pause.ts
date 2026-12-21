@@ -1,11 +1,12 @@
 import { input } from './advclientControls';
+import { keyBindings } from './advclientKeyBindings';
 import type { Game } from '../advclient';
 import viewport from './viewport';
 
 let engine: typeof Game;
 
 const pauseKeyName = () => {
-  const key = input.keyBindings.PLAYER_PAUSE.binding ?? '';
+  const key = keyBindings.keyOf('PLAYER_PAUSE') ?? '';
   return key === ' ' ? 'SPACE' : key.toUpperCase();
 };
 

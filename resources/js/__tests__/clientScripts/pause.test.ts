@@ -7,10 +7,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/clientScripts/advclientControls', () => ({
-  input: {
-    isHeld: mocks.isHeld,
-    keyBindings: { PLAYER_PAUSE: { binding: 'o' } },
-  },
+  input: { isHeld: mocks.isHeld },
+}));
+vi.mock('@/clientScripts/advclientKeyBindings', () => ({
+  keyBindings: { keyOf: () => 'o' },
 }));
 vi.mock('@/clientScripts/viewport', () => ({
   default: {

@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { Input, type KeyBindings } from '@/engine/Input';
+import { Input } from '@/engine/Input';
+import { KeyBindings, type KeyBindingRecord } from '@/engine/KeyBindings';
 
 type TestControl = 'JUMP' | 'FIRE' | 'PAUSE' | 'MENU_UP' | 'MENU_DOWN';
 
-const createBindings = (): KeyBindings<TestControl> => ({
+const createBindings = (): KeyBindingRecord<TestControl> => ({
   JUMP: { label: 'Jump', binding: 'arrowup', group: 'game' },
   FIRE: { label: 'Fire', binding: 'a', group: 'game' },
   PAUSE: { label: 'Pause', binding: 'p', group: 'game' },
@@ -23,10 +24,7 @@ describe('Input', () => {
 
   beforeEach(() => {
     target = new EventTarget() as Window;
-    input = new Input(createBindings(), {
-      requiredControls: ['PAUSE'],
-      reservedKeys: ['escape'],
-    });
+    input = new Input(new KeyBindings(createBindings()));
     input.attach(target);
   });
 
@@ -134,7 +132,7 @@ describe('Input', () => {
 
   describe('preHandleKeydown', () => {
     test('ignores events it rejects', () => {
-      const rejecting = new Input(createBindings(), {
+      const rejecting = new Input(new KeyBindings(createBindings()), {
         preHandleKeydown: () => false,
       });
       rejecting.attach(target);
@@ -149,68 +147,28 @@ describe('Input', () => {
       const preHandleKeydown = vi.fn<(event: KeyboardEvent) => boolean>(
         () => true,
       );
-      new Input(createBindings(), { preHandleKeydown }).attach(target);
+      new Input(new KeyBindings(createBindings()), {
+        preHandleKeydown,
+      }).attach(target);
 
       press('a');
 
       expect(preHandleKeydown).toHaveBeenCalledOnce();
     });
   });
+});
 
-  describe('rebinding', () => {
-    test('rebinds a control', () => {
-      input.setKeyBinding({ JUMP: 'J' });
+describe('Input.onPress event', () => {
+  test('passes the keydown event to the listener', () => {
+    const target = new EventTarget() as Window;
+    const input = new Input(new KeyBindings(createBindings()));
+    input.attach(target);
+    const listener = vi.fn<(event: KeyboardEvent) => void>();
+    input.onPress('FIRE', listener);
 
-      press('j');
+    const event = new KeyboardEvent('keydown', { key: 'a' });
+    target.dispatchEvent(event);
 
-      expect(input.isHeld('JUMP')).toBe(true);
-    });
-
-    test('warns and moves a key already bound in the same group', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      input.setKeyBinding({ PAUSE: 'a' });
-
-      expect(warn).toHaveBeenCalledOnce();
-      expect(input.keyBindings.PAUSE.binding).toBe('a');
-      expect(input.keyBindings.FIRE.binding).toBeNull();
-    });
-
-    test('allows the same key in another group', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      input.setKeyBinding({ FIRE: 'arrowdown' });
-
-      expect(warn).not.toHaveBeenCalled();
-      expect(input.keyBindings.MENU_DOWN.binding).toBe('arrowdown');
-    });
-
-    test('unbinds a control with null', () => {
-      input.setKeyBinding({ FIRE: null });
-
-      press('a');
-
-      expect(input.isPressed('FIRE')).toBe(false);
-    });
-
-    test('does not allow binding a reserved key', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      input.setKeyBinding({ PAUSE: 'Escape' });
-
-      expect(warn).toHaveBeenCalledOnce();
-      expect(input.keyBindings.PAUSE.binding).toBe('p');
-    });
-
-    test('does not allow a required control to be left without a key', () => {
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      input.setKeyBinding({ PAUSE: null });
-      input.setKeyBinding({ FIRE: 'p' });
-
-      expect(warn).toHaveBeenCalledTimes(2);
-      expect(input.keyBindings.PAUSE.binding).toBe('p');
-      expect(input.keyBindings.FIRE.binding).toBe('a');
-    });
+    expect(listener).toHaveBeenCalledExactlyOnceWith(event);
   });
 });
