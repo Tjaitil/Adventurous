@@ -5,7 +5,7 @@
     selection-behavior="replace"
     @keydown.capture="onKeydownCapture"
   >
-    <RekaListboxContent :class="$attrs.class">
+    <RekaListboxContent ref="listboxContentRef" :class="$attrs.class">
       <slot />
     </RekaListboxContent>
   </RekaListboxRoot>
@@ -28,6 +28,7 @@ defineOptions({ inheritAttrs: false });
 const selected = defineModel<T | null>({ default: null });
 
 const listboxRootRef = useTemplateRef('listboxRootRef');
+const listboxContentRef = useTemplateRef('listboxContentRef');
 
 /**
  * Only the last row of a row-major grid can be ragged, so column count is
@@ -93,7 +94,22 @@ const nativeNavigationKeys = new Set([
   'ArrowRight',
 ]);
 
+/** Keys from a nested layer, such as a menu in an item, are not for the list */
+const isOwnEvent = (event: KeyboardEvent): boolean => {
+  const content = listboxContentRef.value?.$el;
+  const { target } = event;
+
+  return (
+    target === content ||
+    (target instanceof Element &&
+      target.matches('[role="option"]') &&
+      target.closest('[role="listbox"]') === content)
+  );
+};
+
 const onKeydownCapture = (event: KeyboardEvent) => {
+  if (!isOwnEvent(event)) return;
+
   const offsets = getNavigationOffsets(event);
   if (!offsets && !nativeNavigationKeys.has(event.key)) return;
 

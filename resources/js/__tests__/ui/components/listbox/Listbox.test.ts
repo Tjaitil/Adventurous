@@ -107,6 +107,92 @@ describe('ListboxRoot + ListboxItem', () => {
     }
   });
 
+  test('leaves the keys of a nested menu to the menu', async () => {
+    const wrapper = mount(ListboxRoot, {
+      attachTo: document.body,
+      props: { modelValue: null, 'onUpdate:modelValue': () => {} },
+      slots: {
+        default: () =>
+          items.map(item =>
+            h(ListboxItem, { key: item, value: item }, () => [
+              item,
+              h('div', { role: 'menu' }, [h('button', { id: `menu-${item}` })]),
+            ]),
+          ),
+      },
+    });
+    await flushPromises();
+    const highlightedIndex = () =>
+      wrapper
+        .findAll('[role="option"]')
+        .findIndex(
+          option => option.attributes('data-highlighted') !== undefined,
+        );
+    const initialIndex = highlightedIndex();
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+    });
+    wrapper.get('#menu-wheat').element.dispatchEvent(event);
+    await flushPromises();
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(highlightedIndex()).toBe(initialIndex);
+  });
+
+  test('leaves the keys of a nested listbox to that listbox', async () => {
+    const wrapper = mount(ListboxRoot, {
+      attachTo: document.body,
+      props: { modelValue: null, 'onUpdate:modelValue': () => {} },
+      slots: {
+        default: () =>
+          items.map(item =>
+            h(ListboxItem, { key: item, value: item }, () => [
+              item,
+              h(ListboxRoot, { modelValue: null }, () =>
+                h(ListboxItem, { value: `inner-${item}` }, () => 'inner'),
+              ),
+            ]),
+          ),
+      },
+    });
+    await flushPromises();
+    const outerContent = wrapper.get('[role="listbox"]').element;
+    mockGridLayout(
+      wrapper
+        .findAll('[role="option"]')
+        .map(option => option.element as HTMLElement)
+        .filter(
+          element => element.closest('[role="listbox"]') === outerContent,
+        ),
+      1,
+    );
+    const highlightedOuter = () =>
+      wrapper
+        .findAll('[role="option"]')
+        .filter(
+          option => option.element.closest('[role="listbox"]') === outerContent,
+        )
+        .findIndex(
+          option => option.attributes('data-highlighted') !== undefined,
+        );
+    const initialIndex = highlightedOuter();
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+    });
+    wrapper
+      .get('[role="listbox"] [role="listbox"] [role="option"]')
+      .element.dispatchEvent(event);
+    await flushPromises();
+
+    expect(highlightedOuter()).toBe(initialIndex);
+  });
+
   test('left/right do nothing in a single-column list', async () => {
     const wrapper = mountListbox();
 

@@ -1,5 +1,10 @@
 <template>
-  <RekaListboxItem :value="value" :disabled="disabled" :class="$attrs.class">
+  <RekaListboxItem
+    :value="value"
+    :disabled="disabled"
+    :class="$attrs.class"
+    @keydown="keepNestedKeys"
+  >
     <slot />
   </RekaListboxItem>
 </template>
@@ -15,4 +20,11 @@ interface Props {
 }
 
 defineProps<Props>();
+
+/** The item itself is the target of its own keys, anything else is nested */
+const keepNestedKeys = (event: KeyboardEvent) => {
+  if (event.target !== event.currentTarget) {
+    event.stopImmediatePropagation();
+  }
+};
 </script>
