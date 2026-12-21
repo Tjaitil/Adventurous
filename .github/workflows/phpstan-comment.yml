@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   phpstan:
-    name: Run phpstan
+    name: PHPStan
     runs-on: ubuntu-latest
     if: >
       github.event.issue.pull_request &&

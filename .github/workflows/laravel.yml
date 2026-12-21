@@ -23,7 +23,7 @@ on:
 
 jobs:
   tests:
-    name: Run tests
+    name: Test Laravel
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
