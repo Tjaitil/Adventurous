@@ -17,10 +17,6 @@
       </div>
 
       <div class="top_bar">
-        <div class="top_a"><a href="/news" aria-label="News"></a></div>
-        <div class="top_but"><a href="/news">News</a></div>
-      </div>
-      <div class="top_bar">
         <div class="top_a"><a href="/profile" aria-label="Profile"></a></div>
         <div class="top_but"><a href="/profile">Profile</a></div>
       </div>

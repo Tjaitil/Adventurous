@@ -1837,12 +1837,6 @@ parameters:
 			path: app/Http/Controllers/market.php
 
 		-
-			message: '#^Method news\:\:index\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/news.php
-
-		-
 			message: '#^Method newuser\:\:index\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
