@@ -71,6 +71,7 @@ describe('useEscapeToClose', () => {
     '<div role="combobox" aria-expanded="true"></div>',
     '<div role="menu"></div>',
     '<div role="dialog"></div>',
+    '<div data-owns-escape></div>',
   ])('leaves escape to %s', async owner => {
     menu.insertAdjacentHTML('beforeend', owner);
 

@@ -1,10 +1,11 @@
 import { flushPromises, mount } from '@vue/test-utils';
-import { describe, expect, test, vi } from 'vitest';
-import { h } from 'vue';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { effectScope, h, nextTick } from 'vue';
 import ListboxRoot from '@/ui/components/listbox/ListboxRoot.vue';
 import ListboxItem from '@/ui/components/listbox/ListboxItem.vue';
 import { keyBindings } from '@/clientScripts/advclientKeyBindings';
 import { mockGridLayout } from '@/__tests__/mocks/gridLayout';
+import { useEscapeToClose } from '@/ui/composables/useEscapeToClose';
 
 const items = ['wheat', 'corn', 'barley'];
 
@@ -221,6 +222,115 @@ describe('ListboxRoot + ListboxItem', () => {
 
     expect(event.defaultPrevented).toBe(false);
     expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  describe('Escape', () => {
+    beforeEach(() => {
+      document.body.replaceChildren();
+    });
+
+    afterEach(() => {
+      document.body.replaceChildren();
+    });
+
+    const pressEscape = (target: Element) => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      target.dispatchEvent(event);
+      return event;
+    };
+
+    const focusOption = async (
+      wrapper: ReturnType<typeof mountListbox>,
+      index: number,
+    ) => {
+      const option = wrapper.findAll('[role="option"]')[index].element;
+      (option as HTMLElement).focus();
+      await nextTick();
+      return option;
+    };
+
+    test('clears the selection', async () => {
+      const wrapper = mountListbox('corn');
+      const option = await focusOption(wrapper, 1);
+
+      pressEscape(option);
+
+      expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([null]);
+    });
+
+    test('is kept from ancestors when it clears the selection', async () => {
+      const wrapper = mountListbox('corn');
+      const option = await focusOption(wrapper, 1);
+      const ancestorListener = vi.fn();
+      document.body.addEventListener('keydown', ancestorListener);
+
+      pressEscape(option);
+      document.body.removeEventListener('keydown', ancestorListener);
+
+      expect(ancestorListener).not.toHaveBeenCalled();
+    });
+
+    test('passes through when nothing is selected', async () => {
+      const wrapper = mountListbox(null);
+      const option = await focusOption(wrapper, 1);
+      const ancestorListener = vi.fn();
+      document.body.addEventListener('keydown', ancestorListener);
+
+      pressEscape(option);
+      document.body.removeEventListener('keydown', ancestorListener);
+
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+      expect(ancestorListener).toHaveBeenCalledOnce();
+    });
+
+    test('is left to a nested layer in an item', async () => {
+      const wrapper = mountListbox('corn');
+      const option = await focusOption(wrapper, 1);
+      const nested = document.createElement('div');
+      nested.setAttribute('role', 'menu');
+      option.append(nested);
+
+      pressEscape(nested);
+
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    test('owns escape only while focus is inside with a selection', async () => {
+      const wrapper = mountListbox('corn');
+      const listbox = wrapper.get('[role="listbox"]');
+      expect(listbox.attributes('data-owns-escape')).toBeUndefined();
+
+      await focusOption(wrapper, 1);
+      expect(listbox.attributes('data-owns-escape')).toBeDefined();
+
+      (document.activeElement as HTMLElement).blur();
+      await nextTick();
+      expect(listbox.attributes('data-owns-escape')).toBeUndefined();
+    });
+
+    test('does not close the surrounding menu until nothing is selected', async () => {
+      const close = vi.fn();
+      const scope = effectScope();
+      scope.run(() => {
+        useEscapeToClose(() => true, close);
+      });
+      const wrapper = mountListbox('corn');
+      const option = await focusOption(wrapper, 1);
+
+      pressEscape(option);
+      expect(close).not.toHaveBeenCalled();
+
+      await wrapper.setProps({ modelValue: null });
+      await nextTick();
+      pressEscape(option);
+      expect(close).toHaveBeenCalledOnce();
+
+      scope.stop();
+    });
   });
 
   describe('with disabled items', () => {

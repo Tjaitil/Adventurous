@@ -5,7 +5,13 @@
     selection-behavior="replace"
     @keydown.capture="onKeydownCapture"
   >
-    <RekaListboxContent ref="listboxContentRef" :class="$attrs.class">
+    <RekaListboxContent
+      ref="listboxContentRef"
+      :class="$attrs.class"
+      :data-owns-escape="ownsEscape || undefined"
+      @focusin="hasFocusWithin = true"
+      @focusout="onFocusout"
+    >
       <slot />
     </RekaListboxContent>
   </RekaListboxRoot>
@@ -17,7 +23,8 @@ import {
   ListboxContent as RekaListboxContent,
   ListboxRoot as RekaListboxRoot,
 } from 'reka-ui';
-import { useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
+import { keyBindings } from '@/clientScripts/advclientKeyBindings';
 import {
   getNavigationOffsets,
   getTargetIndex,
@@ -31,6 +38,20 @@ const selected = defineModel<T | null>({ default: null });
 
 const listboxRootRef = useTemplateRef('listboxRootRef');
 const listboxContentRef = useTemplateRef('listboxContentRef');
+
+const hasFocusWithin = ref(false);
+
+const onFocusout = (event: FocusEvent) => {
+  const content = listboxContentRef.value?.$el;
+  hasFocusWithin.value =
+    event.relatedTarget instanceof Node &&
+    content.contains(event.relatedTarget);
+};
+
+/** Tells useEscapeToClose that Escape clears the selection first */
+const ownsEscape = computed(
+  () => selected.value !== null && hasFocusWithin.value,
+);
 
 const moveHighlight = (offsets: Offsets | undefined) => {
   const instance = listboxRootRef.value;
@@ -78,6 +99,12 @@ const isOwnEvent = (event: KeyboardEvent): boolean => {
 
 const onKeydownCapture = (event: KeyboardEvent) => {
   if (!isOwnEvent(event)) return;
+
+  if (keyBindings.matches('MENU_CLOSE', event) && selected.value !== null) {
+    event.stopPropagation();
+    selected.value = null;
+    return;
+  }
 
   const offsets = getNavigationOffsets(event);
   if (!offsets && !nativeNavigationKeys.has(event.key)) return;
