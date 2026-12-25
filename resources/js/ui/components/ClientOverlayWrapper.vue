@@ -59,12 +59,14 @@ import {
   useTemplateRef,
   watch,
   nextTick,
+  type Component,
 } from 'vue';
 import ArmoryPage from '../buildings/ArmoryPage.vue';
+import CropsPage from '../buildings/CropsPage.vue';
+import WorkforceLodgePage from '../buildings/WorkforceLodgePage.vue';
 import { ClientOverlayInterface } from '@/clientScripts/clientOverlayInterface';
 import { buildingDataPreloader } from '@/ui/services/buildingDataPreloader';
 import StockpilePage from '../buildings/StockpilePage.vue';
-import WorkforceLodgePage from '../buildings/WorkforceLodgePage.vue';
 import { useFocusOnOpen } from '../composables/useFocusOnOpen';
 import { useEscapeToClose } from '../composables/useEscapeToClose';
 
@@ -73,8 +75,7 @@ const loadingElement = useTemplateRef('loadingIcon');
 const newsContent = useTemplateRef<HTMLElement>('newsContent');
 const externalContent = ref<HTMLElement | null>(null);
 
-// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-const internalComponent = shallowRef<typeof ArmoryPage | null>(null);
+const internalComponent = shallowRef<Component | null>(null);
 
 const currentComponent = computed({
   get() {
@@ -116,6 +117,11 @@ const unsubRenderBuilding = gameEventBus.subscribe('RENDER_BUILDING', obj => {
       case 'workforcelodge': {
         currentComponent.value = WorkforceLodgePage;
         void buildingDataPreloader.preloadWorkforceLodge();
+        break;
+      }
+      case 'crops': {
+        currentComponent.value = CropsPage;
+        void buildingDataPreloader.preloadCrops();
         break;
       }
       default: {
