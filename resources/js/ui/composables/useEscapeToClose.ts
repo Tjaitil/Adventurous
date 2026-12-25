@@ -4,7 +4,7 @@ import { keyBindings } from '@/clientScripts/advclientKeyBindings';
 
 /** Open elements that consume Escape themselves. */
 const ESCAPE_OWNERS_SELECTOR =
-  '[role=combobox][aria-expanded=true], [role=menu], [role=dialog], [data-owns-escape]';
+  '[role=combobox][aria-expanded=true], [role=menu], [role=dialog]';
 
 export const useEscapeToClose = (
   isOpen: MaybeRefOrGetter<boolean>,
