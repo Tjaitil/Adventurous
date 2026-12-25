@@ -967,7 +967,19 @@ parameters:
 			path: app/Http/Controllers/CityCentreController.php
 
 		-
+			message: '#^Call to method all\(\) on an unknown class App\\Models\\FarmerWorkforce_model\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/CityCentreController.php
+
+		-
 			message: '#^Call to method all\(\) on an unknown class App\\Models\\MineWorkforce_model\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/CityCentreController.php
+
+		-
+			message: '#^Call to method update\(\) on an unknown class App\\Models\\FarmerWorkforce_model\.$#'
 			identifier: class.notFound
 			count: 1
 			path: app/Http/Controllers/CityCentreController.php
@@ -1003,7 +1015,19 @@ parameters:
 			path: app/Http/Controllers/CityCentreController.php
 
 		-
+			message: '#^Offset ''farmer_level'' does not exist on Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\UserLevels\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Http/Controllers/CityCentreController.php
+
+		-
 			message: '#^Offset ''max_efficiency_level'' might not exist on App\\Models\\LevelData\|null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Http/Controllers/CityCentreController.php
+
+		-
+			message: '#^Offset ''miner_level'' does not exist on Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\UserLevels\>\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: app/Http/Controllers/CityCentreController.php
@@ -1021,6 +1045,12 @@ parameters:
 			path: app/Http/Controllers/CityCentreController.php
 
 		-
+			message: '#^Parameter \$farmerWorkforce_model of method App\\Http\\Controllers\\CityCentreController\:\:__construct\(\) has invalid type App\\Models\\FarmerWorkforce_model\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/CityCentreController.php
+
+		-
 			message: '#^Parameter \$mineWorkforce_model of method App\\Http\\Controllers\\CityCentreController\:\:__construct\(\) has invalid type App\\Models\\MineWorkforce_model\.$#'
 			identifier: class.notFound
 			count: 1
@@ -1029,6 +1059,12 @@ parameters:
 		-
 			message: '#^Property App\\Http\\Controllers\\CityCentreController\:\:\$data has no type specified\.$#'
 			identifier: missingType.property
+			count: 1
+			path: app/Http/Controllers/CityCentreController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\CityCentreController\:\:\$farmerWorkforce_model has unknown class App\\Models\\FarmerWorkforce_model as its type\.$#'
+			identifier: class.notFound
 			count: 1
 			path: app/Http/Controllers/CityCentreController.php
 
@@ -1327,6 +1363,12 @@ parameters:
 			path: app/Http/Controllers/TavernController.php
 
 		-
+			message: '#^Call to method all\(\) on an unknown class App\\Models\\FarmerWorkforce_model\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/TavernController.php
+
+		-
 			message: '#^Call to method all\(\) on an unknown class App\\Models\\MineWorkforce_model\.$#'
 			identifier: class.notFound
 			count: 1
@@ -1340,6 +1382,12 @@ parameters:
 
 		-
 			message: '#^Call to method select\(\) on an unknown class App\\Models\\Warrior_model\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/TavernController.php
+
+		-
+			message: '#^Call to method updateWorkforce\(\) on an unknown class App\\Models\\FarmerWorkforce_model\.$#'
 			identifier: class.notFound
 			count: 1
 			path: app/Http/Controllers/TavernController.php
@@ -1459,6 +1507,12 @@ parameters:
 			path: app/Http/Controllers/TavernController.php
 
 		-
+			message: '#^Parameter \$farmerWorkforce_model of method App\\Http\\Controllers\\TavernController\:\:__construct\(\) has invalid type App\\Models\\FarmerWorkforce_model\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/TavernController.php
+
+		-
 			message: '#^Parameter \$mineWorkforce_model of method App\\Http\\Controllers\\TavernController\:\:__construct\(\) has invalid type App\\Models\\MineWorkforce_model\.$#'
 			identifier: class.notFound
 			count: 1
@@ -1479,6 +1533,12 @@ parameters:
 		-
 			message: '#^Property App\\Http\\Controllers\\TavernController\:\:\$data has no type specified\.$#'
 			identifier: missingType.property
+			count: 1
+			path: app/Http/Controllers/TavernController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\TavernController\:\:\$farmerWorkforce_model has unknown class App\\Models\\FarmerWorkforce_model as its type\.$#'
+			identifier: class.notFound
 			count: 1
 			path: app/Http/Controllers/TavernController.php
 
@@ -2287,6 +2347,78 @@ parameters:
 			path: app/Http/Resources/WorkforceResource.php
 
 		-
+			message: '#^Cannot access offset ''adventure_id'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access offset ''adventure_leader'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access offset ''adventurer_respect'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access offset ''difficulty'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access offset ''method'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access offset ''profiency'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access offset ''receiver'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access offset ''role'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access offset ''sender'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access offset mixed on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access property \$adventure_id on stdClass\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/AdventureRequest_model.php
+
+		-
+			message: '#^Cannot access property \$profiency on stdClass\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/AdventureRequest_model.php
+
+		-
 			message: '#^Method AdventureRequest_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -2365,6 +2497,60 @@ parameters:
 			path: app/Models/AdventureRequest_model.php
 
 		-
+			message: '#^Cannot access offset ''adventure_id'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Models/AdventureStatus_model.php
+
+		-
+			message: '#^Cannot access offset ''adventure_status'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureStatus_model.php
+
+		-
+			message: '#^Cannot access offset ''difficulty'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureStatus_model.php
+
+		-
+			message: '#^Cannot access offset ''farmer'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureStatus_model.php
+
+		-
+			message: '#^Cannot access offset ''location'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureStatus_model.php
+
+		-
+			message: '#^Cannot access offset ''miner'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureStatus_model.php
+
+		-
+			message: '#^Cannot access offset ''time'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureStatus_model.php
+
+		-
+			message: '#^Cannot access offset ''trader'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureStatus_model.php
+
+		-
+			message: '#^Cannot access offset ''warrior'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureStatus_model.php
+
+		-
 			message: '#^Method AdventureStatus_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -2389,96 +2575,6 @@ parameters:
 			path: app/Models/AdventureStatus_model.php
 
 		-
-			message: '#^Function js_echo not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Method Adventures_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Method Adventures_model\:\:checkAdventure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Method Adventures_model\:\:checkUser\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Method Adventures_model\:\:checkUser\(\) has parameter \$GET with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Method Adventures_model\:\:currentAdventure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Method Adventures_model\:\:getAdventure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Method Adventures_model\:\:getAdventure\(\) has parameter \$GET with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Method Adventures_model\:\:getCountdown\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Method Adventures_model\:\:getData\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Method Adventures_model\:\:leaveAdventure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Offset ''info'' does not exist on array\{\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Property Adventures_model\:\:\$current_adventure has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Property Adventures_model\:\:\$session has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
-			message: '#^Property Adventures_model\:\:\$username has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/Adventures_model.php
-
-		-
 			message: '#^Access to an undefined property ArmyMissionsRessource_model\:\:\$Warriors_model\.$#'
 			identifier: property.notFound
 			count: 7
@@ -2500,6 +2596,30 @@ parameters:
 			message: '#^Call to static method getSelf\(\) on an unknown class Warriors_model\.$#'
 			identifier: class.notFound
 			count: 1
+			path: app/Models/ArmyMissionsRessource_model.php
+
+		-
+			message: '#^Cannot access offset ''combat'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/ArmyMissionsRessource_model.php
+
+		-
+			message: '#^Cannot access offset ''difficulty'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Models/ArmyMissionsRessource_model.php
+
+		-
+			message: '#^Cannot access offset ''location'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/ArmyMissionsRessource_model.php
+
+		-
+			message: '#^Cannot access offset ''reward'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
 			path: app/Models/ArmyMissionsRessource_model.php
 
 		-
@@ -2755,88 +2875,10 @@ parameters:
 			path: app/Models/ArmyMissions_model.php
 
 		-
-			message: '#^Binary operation "\-" between string and 1 results in an error\.$#'
-			identifier: binaryOp.invalid
+			message: '#^Cannot access offset 0 on list\<mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Function js_echo not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Method Artefact_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Method Artefact_model\:\:artefactCheck\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Method Artefact_model\:\:artefactCheck\(\) has parameter \$type with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Method Artefact_model\:\:changeArtefact\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Method Artefact_model\:\:changeArtefact\(\) has parameter \$POST with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Method Artefact_model\:\:checkCrystals\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Method Artefact_model\:\:newArtefact\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Method Artefact_model\:\:updateArtefact\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Property Artefact_model\:\:\$artefacts has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Property Artefact_model\:\:\$session has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Property Artefact_model\:\:\$username has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/Artefact_model.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 7
-			path: app/Models/Artefact_model.php
+			path: app/Models/CityCentre_model.php
 
 		-
 			message: '#^Method CityCentre_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
@@ -2861,6 +2903,36 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: app/Models/CityCentre_model.php
+
+		-
+			message: '#^Cannot access offset ''daqloon_damage'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Combat_model.php
+
+		-
+			message: '#^Cannot access offset ''daqloon_wounded'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Combat_model.php
+
+		-
+			message: '#^Cannot access offset ''result'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Combat_model.php
+
+		-
+			message: '#^Cannot access offset ''warrior_damage'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Combat_model.php
+
+		-
+			message: '#^Cannot access offset ''warrior_wounded'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Combat_model.php
 
 		-
 			message: '#^Function get_template not found\.$#'
@@ -3343,6 +3415,48 @@ parameters:
 			path: app/Models/LevelUp_model.php
 
 		-
+			message: '#^Cannot access offset ''amount'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 4
+			path: app/Models/Market_model.php
+
+		-
+			message: '#^Cannot access offset ''amount_left'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Models/Market_model.php
+
+		-
+			message: '#^Cannot access offset ''count'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Market_model.php
+
+		-
+			message: '#^Cannot access offset ''item'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Market_model.php
+
+		-
+			message: '#^Cannot access offset ''offeror'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Market_model.php
+
+		-
+			message: '#^Cannot access offset ''week_amount'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Market_model.php
+
+		-
+			message: '#^Cannot access offset ''week_price'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Market_model.php
+
+		-
 			message: '#^Function get_item not found\.$#'
 			identifier: function.notFound
 			count: 1
@@ -3595,6 +3709,12 @@ parameters:
 			path: app/Models/ModelFactory.php
 
 		-
+			message: '#^Cannot access offset ''profiency'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/NewUser_model.php
+
+		-
 			message: '#^Method NewUser_model\:\:__construct\(\) has parameter \$username with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -3617,6 +3737,12 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: app/Models/NewUser_model.php
+
+		-
+			message: '#^Cannot access offset ''profiency'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Profiency_model.php
 
 		-
 			message: '#^Method Profiency_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
@@ -3689,6 +3815,30 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: app/Models/Profile_model.php
+
+		-
+			message: '#^Cannot access offset ''max_farm_workers''\|''max_mine_workers''\|''max_warriors'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/RecruitWorker_model.php
+
+		-
+			message: '#^Cannot access offset ''price'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/RecruitWorker_model.php
+
+		-
+			message: '#^Cannot access offset ''warrior_amount''\|''workforce_total'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/RecruitWorker_model.php
+
+		-
+			message: '#^Cannot access property \$next_level on stdClass\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/RecruitWorker_model.php
 
 		-
 			message: '#^Method RecruitWorker_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
@@ -3769,168 +3919,6 @@ parameters:
 			path: app/Models/Registration_model.php
 
 		-
-			message: '#^Function get_item not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Function get_template not found\.$#'
-			identifier: function.notFound
-			count: 2
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Function restore_file not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:advRequirements\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:advRequirements\(\) has parameter \$difficulty with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:advRequirements\(\) has parameter \$id with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:advRequirements\(\) has parameter \$role with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:advRequirements\(\) has parameter \$username with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:checkAdventureStatus\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:checkAdventureStatus\(\) has parameter \$status with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:hireCitizen\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:hireCitizen\(\) has parameter \$POST with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:newAdventure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:newAdventure\(\) has parameter \$POST with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:provide\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:provide\(\) has parameter \$POST with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:startAdventure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Method SetAdventure_model\:\:toggleInvite\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Offset ''medium'' might not exist on array\{easy\: int\<11, 15\>, medium\: int\<6, 9\>, hard\: int\<3, 4\>\}\|array\{easy\: int\<4, 5\>\}\|array\{easy\: int\<6, 10\>, medium\: 3\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Parameter \#1 \$min of function rand expects int, string given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Parameter \#2 \$max of function rand expects int, string given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Property SetAdventure_model\:\:\$adventure_data has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Property SetAdventure_model\:\:\$session has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Property SetAdventure_model\:\:\$username has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/SetAdventure_model.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between ''warrior'' and ''warrior'' will always evaluate to true\.$#'
-			identifier: identical.alwaysTrue
-			count: 2
-			path: app/Models/SetAdventure_model.php
-
-		-
 			message: '#^Method App\\Models\\StoreDiscount\:\:toPercentage\(\) should return int but returns float\.$#'
 			identifier: return.type
 			count: 1
@@ -3989,6 +3977,12 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Models/TavernWorkers_model.php
+
+		-
+			message: '#^Cannot access property \$heal on stdClass\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Models/Tavern_model.php
 
 		-
 			message: '#^Method App\\Models\\Tavern_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
@@ -4061,210 +4055,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: app/Models/TraderAssignmentType.php
-
-		-
-			message: '#^Expression "\$warrior_xp" on a separate line does not do anything\.$#'
-			identifier: expr.resultUnused
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Function get_template not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Method UpdateAdventure_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Method UpdateAdventure_model\:\:calculateCrystal\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Method UpdateAdventure_model\:\:updateAdventure\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Method UpdateAdventure_model\:\:updateRole\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Method UpdateAdventure_model\:\:updateRole\(\) has parameter \$role with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$adventure_data has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$battle_progress has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$battle_statistics has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$combo_attack has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$daqloon_damage has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$daqloon_status has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$daqloons has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$session has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$username has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$warrior_damage has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$warrior_status has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Property UpdateAdventure_model\:\:\$warriors has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Variable \$count might not be defined\.$#'
-			identifier: variable.undefined
-			count: 4
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Variable \$warriors_levels might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: app/Models/UpdateAdventure_model.php
-
-		-
-			message: '#^Function get_item not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Method UpdateGamedata_model\:\:getSelf\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Method UpdateGamedata_model\:\:updateInventory\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Method UpdateGamedata_model\:\:updateInventory\(\) has parameter \$item with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Method UpdateGamedata_model\:\:updateInventory\(\) has parameter \$quantity with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Method UpdateGamedata_model\:\:updateInventory\(\) has parameter \$unset with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Method UpdateGamedata_model\:\:updateInventory\(\) has parameter \$update with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Method UpdateGamedata_model\:\:updateXP\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Method UpdateGamedata_model\:\:updateXP\(\) has parameter \$profiency with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Method UpdateGamedata_model\:\:updateXP\(\) has parameter \$xp with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Parameter \#2 \$code of class Exception constructor expects int, true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
-
-		-
-			message: '#^Unsafe usage of new static\(\)\.$#'
-			identifier: new.static
-			count: 1
-			path: app/Models/UpdateGamedata_model.php
 
 		-
 			message: '#^Method App\\Models\\Warriors_levels\:\:warrior\(\) has no return type specified\.$#'
@@ -4393,6 +4183,18 @@ parameters:
 			path: app/Models/Warriors_model.php
 
 		-
+			message: '#^Cannot access offset ''efficiency_level'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 3
+			path: app/Models/Workforce_model.php
+
+		-
+			message: '#^Cannot access offset ''max_efficiency_level'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/Workforce_model.php
+
+		-
 			message: '#^Constructor of class Workers_model has an unused parameter \$session\.$#'
 			identifier: constructor.unusedParameter
 			count: 1
@@ -4465,6 +4267,60 @@ parameters:
 			path: app/Models/eventLoader_model.php
 
 		-
+			message: '#^Cannot access offset ''adventurer_respect'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Cannot access offset ''farmer_level'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Cannot access offset ''farmer_xp'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Cannot access offset ''miner_level'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Cannot access offset ''miner_xp'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Cannot access offset ''trader_level'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Cannot access offset ''trader_xp'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Cannot access offset ''warrior_level'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 2
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Cannot access offset ''warrior_xp'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/gamedata_model.php
+
+		-
 			message: '#^Function js_echo not found\.$#'
 			identifier: function.notFound
 			count: 1
@@ -4491,6 +4347,24 @@ parameters:
 		-
 			message: '#^Method App\\Models\\gamedata_model\:\:getXP\(\) has no return type specified\.$#'
 			identifier: missingType.return
+			count: 1
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$arrays of function array_merge expects array, array\<string, mixed\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Parameter \#3 \.\.\.\$arrays of function array_merge expects array, array\<string, mixed\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/gamedata_model.php
+
+		-
+			message: '#^Parameter \#6 \.\.\.\$arrays of function array_merge expects array, array\<string, mixed\>\|false given\.$#'
+			identifier: argument.type
 			count: 1
 			path: app/Models/gamedata_model.php
 
@@ -4901,4 +4775,16 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Services/WarriorService.php
+
+		-
+			message: '#^Parameter \#1 \$efficiencyLevel of method App\\Services\\WorkforceLodgeService\:\:getEfficiencyPrice\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/WorkforceLodgeService.php
+
+		-
+			message: '#^Parameter \#4 \$maxEfficiencyLevel of class App\\Http\\Resources\\WorkforceLodgeSkillResource constructor expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/WorkforceLodgeService.php
 
