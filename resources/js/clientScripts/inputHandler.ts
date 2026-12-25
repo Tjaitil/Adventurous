@@ -11,7 +11,6 @@ import { Building } from '../gamepieces/Building';
 import { setUpTabList } from '../utilities/tabs';
 import travelBureauModule from '../buildingScripts/travelbureau';
 import bakeryModule from '../buildingScripts/bakery';
-import MineModule from '../buildingScripts/mine';
 import zinsStoreModule from '../buildingScripts/zinsstore';
 import merchantModule from '../buildingScripts/merchant';
 import smithyModule from '../buildingScripts/smithy';
@@ -27,7 +26,6 @@ function shouldSkipImport(building: string) {
     'stockpile',
     'travelbureau',
     'bakery',
-    'mine',
     'zinsstore',
     'merchant',
     'workforcelodge',
@@ -266,9 +264,6 @@ export const inputHandler: IInputHandler = {
         case 'bakery':
           this.currentBuildingModule = bakeryModule;
           this.currentBuildingModule.init();
-          break;
-        case 'mine':
-          this.currentBuildingModule = new MineModule();
           break;
         case 'zinsstore':
           this.currentBuildingModule = zinsStoreModule;
