@@ -2,15 +2,14 @@
 
 namespace App\Services;
 
+use App\Exceptions\JsonException;
 use App\Models\LevelData;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 class LevelDataService
 {
-    public function __construct()
-    {
-    }
+    public function __construct() {}
 
     /**
      * @return int
@@ -43,24 +42,9 @@ class LevelDataService
     }
 
     /**
-     * @return int
-     */
-    public function getMaxTraders(int $level)
-    {
-        $LevelData = LevelData::where('level', $level)->first();
-        if (! $LevelData instanceof LevelData) {
-            Log::error('Could not find level data for level: '.$level, ['user_id' => Auth::user()->id]);
-
-            return 1;
-        }
-
-        return $LevelData->max_trade_workers;
-    }
-
-    /**
      * @return int|null
      *
-     * @throws \App\Exceptions\JsonException
+     * @throws JsonException
      */
     public function getMaxEfficiencyLevel(int $level)
     {
