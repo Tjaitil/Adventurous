@@ -29,10 +29,8 @@
           @click.stop="event => handleStockpileItemClick(event, item.item)"
         />
       </div>
+      <StockpileItemActionMenu @select="handleAction" />
     </UCard>
-    <Teleport to="body">
-      <StockpileItemActionMenu ref="actionMenuEl" @select="handleAction" />
-    </Teleport>
   </div>
 </template>
 
@@ -130,23 +128,10 @@ const handleAction = async (action: number | 'all') => {
 
     setData(response.data);
     stockpileStore.closeMenu();
-    restoreFocus();
     inventoryStore.setShouldUpdateInventory(true);
   } catch {
     return;
   }
-};
-
-const restoreFocus = () => {
-  if (!(stockpileStore.anchorTarget?.nextSibling instanceof HTMLElement)) {
-    const previousSibling = stockpileStore.anchorTarget?.previousSibling;
-    if (previousSibling instanceof HTMLElement) {
-      previousSibling.focus();
-    }
-    return;
-  }
-
-  stockpileStore.anchorTarget.focus();
 };
 
 onMounted(() => {
