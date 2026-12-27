@@ -20,11 +20,6 @@ final class WorldLoaderService
      */
     private array $nonInteractiveBuildings = [];
 
-    /**
-     * @var list<string>
-     */
-    private array $nonInteractiveCharacters = [];
-
     private string $map;
 
     /**
@@ -270,7 +265,6 @@ final class WorldLoaderService
             default => substr($object['src'], 0, -4),
         };
         $object['displayName'] = $display_name;
-        $object['isInteractive'] = ! in_array($display_name, $this->nonInteractiveCharacters);
 
         $object['hasConversation'] = $this->disk->exists('conversations/'.$display_name.'.json');
 

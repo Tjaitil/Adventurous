@@ -11,7 +11,6 @@ export class Character
   height: number = 42;
   hasConversation: boolean;
   displayName: string;
-  isInteractive: boolean;
 
   constructor(initCharacterData: ICharacterGameObject) {
     super(initCharacterData);
@@ -20,7 +19,6 @@ export class Character
     this.type = 'character';
     this.diameterUp += 6;
     this.hasConversation = initCharacterData.hasConversation;
-    this.isInteractive = initCharacterData.isInteractive;
     this.displayName = formatCharacterName(initCharacterData.displayName);
   }
 }

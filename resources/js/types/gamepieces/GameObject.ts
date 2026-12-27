@@ -64,6 +64,5 @@ export type ICharacterGameObject = GameObject &
   AdvClientMapProperties & {
     type: 'character';
     displayName: string;
-    isInteractive: boolean;
     hasConversation: boolean;
   };
