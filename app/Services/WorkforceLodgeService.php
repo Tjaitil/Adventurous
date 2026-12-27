@@ -9,6 +9,7 @@ use App\Http\Resources\WorkforceLodgeSkillResource;
 use App\Http\Responses\AdvResponse;
 use App\Models\EfficiencyUpgrade;
 use App\Models\FarmerWorkforce;
+use App\Models\LevelData;
 use App\Models\MinerWorkforce;
 use App\Models\User;
 use App\Models\UserLevels;
@@ -19,7 +20,6 @@ class WorkforceLodgeService
 {
     public function __construct(
         private readonly InventoryService $inventoryService,
-        private readonly LevelDataService $levelDataService,
     ) {}
 
     public function getWorkforceLodgeResource(User $user): WorkforceLodgeResource
@@ -34,18 +34,21 @@ class WorkforceLodgeService
             throw new JsonException('Could not find workforce or userlevels');
         }
 
+        $farmerLevelData = LevelData::where('level', $userLevels->farmer_level)->firstOrFail();
+        $minerLevelData = LevelData::where('level', $userLevels->miner_level)->firstOrFail();
+
         return new WorkforceLodgeResource([
             'farmer' => new WorkforceLodgeSkillResource(
                 $farmerWorkforce,
-                $this->levelDataService->getMaxFarmers($userLevels->farmer_level),
+                $farmerLevelData->max_farm_workers,
                 $this->getEfficiencyPrice($farmerWorkforce->efficiency_level),
-                $this->levelDataService->getMaxEfficiencyLevel($userLevels->farmer_level),
+                $farmerLevelData->max_efficiency_level,
             ),
             'miner' => new WorkforceLodgeSkillResource(
                 $minerWorkforce,
-                $this->levelDataService->getMaxMiners($userLevels->miner_level),
+                $minerLevelData->max_mine_workers,
                 $this->getEfficiencyPrice($minerWorkforce->efficiency_level),
-                $this->levelDataService->getMaxEfficiencyLevel($userLevels->miner_level),
+                $minerLevelData->max_efficiency_level,
             ),
         ]);
     }
@@ -74,7 +77,9 @@ class WorkforceLodgeService
             throw new JsonException('Could not find farmerworkforce or minerworkforce');
         }
 
-        if ($workforce->efficiency_level === $this->levelDataService->getMaxEfficiencyLevel($skillLevel)) {
+        $maxEfficiencyLevel = LevelData::where('level', $skillLevel)->firstOrFail()->max_efficiency_level;
+
+        if ($workforce->efficiency_level === $maxEfficiencyLevel) {
             return (new AdvResponse([], 422))
                 ->addMessage(GameLogService::addErrorLog(
                     'You need to level up your skill before upgrading efficiency more'));
@@ -101,6 +106,6 @@ class WorkforceLodgeService
 
     private function getEfficiencyPrice(int $efficiencyLevel): int
     {
-        return EfficiencyUpgrade::where('level', $efficiencyLevel)->value('price') ?? 0;
+        return EfficiencyUpgrade::where('level', $efficiencyLevel)->value('price');
     }
 }

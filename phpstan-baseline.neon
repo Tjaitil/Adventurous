@@ -4615,24 +4615,6 @@ parameters:
 			path: app/Services/DiplomacyService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\LevelData\:\:\$max_trade_workers\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/LevelDataService.php
-
-		-
-			message: '#^Method App\\Services\\LevelDataService\:\:getMaxFarmers\(\) should return int but returns int\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/LevelDataService.php
-
-		-
-			message: '#^Method App\\Services\\LevelDataService\:\:getMaxMiners\(\) should return int but returns int\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/LevelDataService.php
-
-		-
 			message: '#^Method App\\Services\\SessionService\:\:getUserData\(\) should return App\\Models\\UserData but returns App\\Models\\UserData\|null\.$#'
 			identifier: return.type
 			count: 1
