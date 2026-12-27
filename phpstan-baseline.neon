@@ -715,9 +715,39 @@ parameters:
 			path: app/Http/Controllers/ArmyCampController.php
 
 		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$fetch_report\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ArmyCampController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$health\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/ArmyCampController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$levels\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Controllers/ArmyCampController.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$location\.$#'
 			identifier: property.notFound
 			count: 1
+			path: app/Http/Controllers/ArmyCampController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$training_countdown\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/ArmyCampController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$training_type\.$#'
+			identifier: property.notFound
+			count: 2
 			path: app/Http/Controllers/ArmyCampController.php
 
 		-
@@ -739,39 +769,15 @@ parameters:
 			path: app/Http/Controllers/ArmyCampController.php
 
 		-
-			message: '#^Cannot access property \$fetch_report on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: app/Http/Controllers/ArmyCampController.php
-
-		-
 			message: '#^Cannot access property \$healing_amount on App\\Models\\HealingItem\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: app/Http/Controllers/ArmyCampController.php
 
 		-
-			message: '#^Cannot access property \$health on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: app/Http/Controllers/ArmyCampController.php
-
-		-
 			message: '#^Cannot access property \$levels on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
 			identifier: property.nonObject
-			count: 16
-			path: app/Http/Controllers/ArmyCampController.php
-
-		-
-			message: '#^Cannot access property \$training_countdown on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/ArmyCampController.php
-
-		-
-			message: '#^Cannot access property \$training_type on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: property.nonObject
-			count: 3
+			count: 12
 			path: app/Http/Controllers/ArmyCampController.php
 
 		-
@@ -789,7 +795,7 @@ parameters:
 		-
 			message: '#^Cannot call method save\(\) on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
 			identifier: method.nonObject
-			count: 3
+			count: 2
 			path: app/Http/Controllers/ArmyCampController.php
 
 		-
@@ -1021,7 +1027,13 @@ parameters:
 			path: app/Http/Controllers/CityCentreController.php
 
 		-
-			message: '#^Offset ''max_efficiency_level'' might not exist on App\\Models\\LevelData\|null\.$#'
+			message: '#^Offset ''farmer_level'' does not exist on Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\UserLevels\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Http/Controllers/CityCentreController.php
+
+		-
+			message: '#^Offset ''miner_level'' does not exist on Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\UserLevels\>\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: app/Http/Controllers/CityCentreController.php
@@ -1327,6 +1339,12 @@ parameters:
 			path: app/Http/Controllers/ProfiencyStatusController.php
 
 		-
+			message: '#^Parameter \#2 \$input of method App\\Services\\StockpileService\:\:update\(\) expects array\{item\: string, amount\: int, all\: bool, insert\: bool\}, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/StockpileController.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Controllers\\TavernController\:\:\$tavernPrices_model\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1474,18 +1492,6 @@ parameters:
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
 			count: 2
-			path: app/Http/Controllers/TavernController.php
-
-		-
-			message: '#^Offset ''max_mine_workers'' might not exist on App\\Models\\LevelData\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Http/Controllers/TavernController.php
-
-		-
-			message: '#^Offset ''max_warriors'' might not exist on App\\Models\\LevelData\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
 			path: app/Http/Controllers/TavernController.php
 
 		-
@@ -2347,78 +2353,6 @@ parameters:
 			path: app/Http/Resources/WorkforceResource.php
 
 		-
-			message: '#^Cannot access offset ''adventure_id'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access offset ''adventure_leader'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access offset ''adventurer_respect'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access offset ''difficulty'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access offset ''method'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access offset ''profiency'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access offset ''receiver'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access offset ''role'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access offset ''sender'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access offset mixed on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access property \$adventure_id on stdClass\|false\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Models/AdventureRequest_model.php
-
-		-
-			message: '#^Cannot access property \$profiency on stdClass\|false\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Models/AdventureRequest_model.php
-
-		-
 			message: '#^Method AdventureRequest_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
@@ -2497,6 +2431,18 @@ parameters:
 			path: app/Models/AdventureRequest_model.php
 
 		-
+			message: '#^Cannot access offset ''adventure_status'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureStatus_model.php
+
+		-
+			message: '#^Cannot access offset ''time'' on array\<string, mixed\>\|false\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: app/Models/AdventureStatus_model.php
+
+		-
 			message: '#^Cannot access offset ''adventure_id'' on array\<string, mixed\>\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
@@ -2521,58 +2467,94 @@ parameters:
 			path: app/Models/AdventureStatus_model.php
 
 		-
-			message: '#^Cannot access offset ''location'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
+			message: '#^Function js_echo not found\.$#'
+			identifier: function.notFound
 			count: 1
-			path: app/Models/AdventureStatus_model.php
+			path: app/Models/Adventures_model.php
 
 		-
-			message: '#^Cannot access offset ''miner'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/AdventureStatus_model.php
-
-		-
-			message: '#^Cannot access offset ''time'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/AdventureStatus_model.php
-
-		-
-			message: '#^Cannot access offset ''trader'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/AdventureStatus_model.php
-
-		-
-			message: '#^Cannot access offset ''warrior'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/AdventureStatus_model.php
-
-		-
-			message: '#^Method AdventureStatus_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
+			message: '#^Method Adventures_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
 			identifier: missingType.parameter
 			count: 1
-			path: app/Models/AdventureStatus_model.php
+			path: app/Models/Adventures_model.php
 
 		-
-			message: '#^Method AdventureStatus_model\:\:startAdventure\(\) has no return type specified\.$#'
+			message: '#^Method Adventures_model\:\:checkAdventure\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
-			path: app/Models/AdventureStatus_model.php
+			path: app/Models/Adventures_model.php
 
 		-
-			message: '#^Property AdventureStatus_model\:\:\$session has no type specified\.$#'
-			identifier: missingType.property
+			message: '#^Method Adventures_model\:\:checkUser\(\) has no return type specified\.$#'
+			identifier: missingType.return
 			count: 1
-			path: app/Models/AdventureStatus_model.php
+			path: app/Models/Adventures_model.php
 
 		-
-			message: '#^Property AdventureStatus_model\:\:\$username has no type specified\.$#'
+			message: '#^Method Adventures_model\:\:checkUser\(\) has parameter \$GET with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/Adventures_model.php
+
+		-
+			message: '#^Method Adventures_model\:\:currentAdventure\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Adventures_model.php
+
+		-
+			message: '#^Method Adventures_model\:\:getAdventure\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Adventures_model.php
+
+		-
+			message: '#^Method Adventures_model\:\:getAdventure\(\) has parameter \$GET with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: app/Models/Adventures_model.php
+
+		-
+			message: '#^Method Adventures_model\:\:getCountdown\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Adventures_model.php
+
+		-
+			message: '#^Method Adventures_model\:\:getData\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Adventures_model.php
+
+		-
+			message: '#^Method Adventures_model\:\:leaveAdventure\(\) has no return type specified\.$#'
+			identifier: missingType.return
+			count: 1
+			path: app/Models/Adventures_model.php
+
+		-
+			message: '#^Offset ''info'' does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Models/Adventures_model.php
+
+		-
+			message: '#^Property Adventures_model\:\:\$current_adventure has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
-			path: app/Models/AdventureStatus_model.php
+			path: app/Models/Adventures_model.php
+
+		-
+			message: '#^Property Adventures_model\:\:\$session has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Models/Adventures_model.php
+
+		-
+			message: '#^Property Adventures_model\:\:\$username has no type specified\.$#'
+			identifier: missingType.property
+			count: 1
+			path: app/Models/Adventures_model.php
 
 		-
 			message: '#^Access to an undefined property ArmyMissionsRessource_model\:\:\$Warriors_model\.$#'
@@ -2583,7 +2565,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property ArmyMissionsRessource_model\:\:\$mission_data\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 1
 			path: app/Models/ArmyMissionsRessource_model.php
 
 		-
@@ -2596,30 +2578,6 @@ parameters:
 			message: '#^Call to static method getSelf\(\) on an unknown class Warriors_model\.$#'
 			identifier: class.notFound
 			count: 1
-			path: app/Models/ArmyMissionsRessource_model.php
-
-		-
-			message: '#^Cannot access offset ''combat'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/ArmyMissionsRessource_model.php
-
-		-
-			message: '#^Cannot access offset ''difficulty'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 3
-			path: app/Models/ArmyMissionsRessource_model.php
-
-		-
-			message: '#^Cannot access offset ''location'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/ArmyMissionsRessource_model.php
-
-		-
-			message: '#^Cannot access offset ''reward'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
 			path: app/Models/ArmyMissionsRessource_model.php
 
 		-
@@ -3411,50 +3369,8 @@ parameters:
 		-
 			message: '#^Variable \$value might not be defined\.$#'
 			identifier: variable.undefined
-			count: 2
+			count: 3
 			path: app/Models/LevelUp_model.php
-
-		-
-			message: '#^Cannot access offset ''amount'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 4
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Cannot access offset ''amount_left'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Cannot access offset ''count'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Cannot access offset ''item'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Cannot access offset ''offeror'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Cannot access offset ''week_amount'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Cannot access offset ''week_price'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/Market_model.php
 
 		-
 			message: '#^Function get_item not found\.$#'
