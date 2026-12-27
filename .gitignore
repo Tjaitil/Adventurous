@@ -7,6 +7,7 @@
 !public/images/
 /public/storage
 /storage/*.key
+storage/framework/lsp-*.php
 /vendor
 .env
 .env.backup
