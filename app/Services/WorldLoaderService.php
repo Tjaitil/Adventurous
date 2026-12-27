@@ -15,6 +15,16 @@ final class WorldLoaderService
      */
     private array $objectCollisionData = [];
 
+    /**
+     * @var list<string>
+     */
+    private array $nonInteractiveBuildings = [];
+
+    /**
+     * @var list<string>
+     */
+    private array $nonInteractiveCharacters = [];
+
     private string $map;
 
     /**
@@ -239,6 +249,8 @@ final class WorldLoaderService
             $object['visible'] = false;
         }
 
+        $object['isInteractive'] = ! in_array($object['displayName'], $this->nonInteractiveBuildings);
+
         return $object;
     }
 
@@ -258,6 +270,7 @@ final class WorldLoaderService
             default => substr($object['src'], 0, -4),
         };
         $object['displayName'] = $display_name;
+        $object['isInteractive'] = ! in_array($display_name, $this->nonInteractiveCharacters);
 
         $object['hasConversation'] = $this->disk->exists('conversations/'.$display_name.'.json');
 

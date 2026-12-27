@@ -57,11 +57,13 @@ export type IBuildingGameObject = GameObject &
     type: 'building';
     id: number;
     displayName: string;
+    isInteractive: boolean;
   };
 
 export type ICharacterGameObject = GameObject &
   AdvClientMapProperties & {
     type: 'character';
     displayName: string;
+    isInteractive: boolean;
     hasConversation: boolean;
   };
