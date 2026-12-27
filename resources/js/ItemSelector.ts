@@ -40,24 +40,6 @@ function select(event) {
       break;
   }
 }
-// function select_i() {
-//     var element = event.target.closest("figure");
-//     toggleOfferType();
-//     var item = element.children[1].innerHTML.toLowerCase().trim();
-//     if (item === "gold") {
-//         gameLogger.addMessage("ERROR: You cannot sell gold!");
-//         gameLogger.logMessages();
-//         return false;
-//     }
-//     document.getElementById("item_name").value = jsUcWords(item);
-//     let img = element.cloneNode(true);
-//     img.removeChild(img.children[1]);
-//     img.removeAttribute("onclick");
-//     let parent = document.getElementById("selected");
-//     parent.innerHTML = "";
-//     parent.appendChild(img);
-// }
-
 export class ItemSelector {
   private static eventStatus: boolean = false;
   private static page: string = '';
@@ -195,9 +177,7 @@ export const selectItemEvent = {
         document.getElementsByClassName('page_title')[0]
       );
       this.page = page_title.innerText;
-      if (this.page === 'Market') {
-        // element.addEventListener("click", select_i);
-      } else if (this.page === 'Merchant') {
+      if (this.page === 'Merchant') {
         element.addEventListener('click', event =>
           inputHandler.currentBuildingModule.default.selectTrade(event),
         );
