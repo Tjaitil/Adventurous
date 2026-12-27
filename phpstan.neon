@@ -4,7 +4,7 @@ includes:
 
 parameters:
     tmpDir: tmp
-    phpVersion: 80300
+    phpVersion: 80500
 
     scanFiles:
         - libs/GlobalController.php
