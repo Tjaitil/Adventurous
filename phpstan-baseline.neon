@@ -2443,25 +2443,7 @@ parameters:
 			path: app/Models/AdventureStatus_model.php
 
 		-
-			message: '#^Cannot access offset ''adventure_id'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: app/Models/AdventureStatus_model.php
-
-		-
 			message: '#^Cannot access offset ''adventure_status'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/AdventureStatus_model.php
-
-		-
-			message: '#^Cannot access offset ''difficulty'' on array\<string, mixed\>\|false\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: app/Models/AdventureStatus_model.php
-
-		-
-			message: '#^Cannot access offset ''farmer'' on array\<string, mixed\>\|false\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: app/Models/AdventureStatus_model.php
@@ -4673,16 +4655,4 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Services/WarriorService.php
-
-		-
-			message: '#^Parameter \#1 \$efficiencyLevel of method App\\Services\\WorkforceLodgeService\:\:getEfficiencyPrice\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/WorkforceLodgeService.php
-
-		-
-			message: '#^Parameter \#4 \$maxEfficiencyLevel of class App\\Http\\Resources\\WorkforceLodgeSkillResource constructor expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/WorkforceLodgeService.php
 
