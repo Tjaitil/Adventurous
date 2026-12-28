@@ -19,7 +19,7 @@ class HealingItemSeeder extends Seeder
             ['item_id' => 128, 'item' => 'roasted corn', 'price' => 250, 'heal' => 10, 'bakery_item' => 1],
             ['item_id' => 131, 'item' => 'roasted cabbage', 'price' => 250, 'heal' => 15, 'bakery_item' => 1],
             ['item_id' => 133, 'item' => 'cooked beans', 'price' => 250, 'heal' => 41, 'bakery_item' => 1],
-            ['item_id' => 134, 'item' => 'vegetable pot', 'price' => 750, 'heal' => 45, 'bakery_item' => 1],
+            ['item_id' => 134, 'item' => 'vegetable pie', 'price' => 750, 'heal' => 45, 'bakery_item' => 1],
             ['item_id' => 139, 'item' => 'stew', 'price' => 1750, 'heal' => 52, 'bakery_item' => 1],
             ['item_id' => 142, 'item' => 'beef', 'price' => 750, 'heal' => 28, 'bakery_item' => 1],
             ['item_id' => 145, 'item' => 'chicken', 'price' => 750, 'heal' => 26, 'bakery_item' => 1],
