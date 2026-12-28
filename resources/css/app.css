@@ -31,6 +31,14 @@
 
   --item-wrapper-size: 4rem;
   --item-img-size: 3rem;
+
+  --pixelated-corners-sm-points:
+    0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, calc(100% - 8px) 0px,
+    calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px),
+    4px calc(100% - 8px), 0px calc(100% - 8px);
 }
 
 @theme static {
@@ -264,28 +272,7 @@
 }
 
 @utility pixelated-corners-sm {
-  clip-path: polygon(
-    0px 8px,
-    4px 8px,
-    4px 4px,
-    8px 4px,
-    8px 0px,
-    calc(100% - 8px) 0px,
-    calc(100% - 8px) 4px,
-    calc(100% - 4px) 4px,
-    calc(100% - 4px) 8px,
-    100% 8px,
-    100% calc(100% - 8px),
-    calc(100% - 4px) calc(100% - 8px),
-    calc(100% - 4px) calc(100% - 4px),
-    calc(100% - 8px) calc(100% - 4px),
-    calc(100% - 8px) 100%,
-    8px 100%,
-    8px calc(100% - 4px),
-    4px calc(100% - 4px),
-    4px calc(100% - 8px),
-    0px calc(100% - 8px)
-  );
+  clip-path: polygon(var(--pixelated-corners-sm-points));
 }
 
 /*
@@ -302,26 +289,7 @@
     background-color: currentColor;
     clip-path: polygon(
       evenodd,
-      0px 8px,
-      4px 8px,
-      4px 4px,
-      8px 4px,
-      8px 0px,
-      calc(100% - 8px) 0px,
-      calc(100% - 8px) 4px,
-      calc(100% - 4px) 4px,
-      calc(100% - 4px) 8px,
-      100% 8px,
-      100% calc(100% - 8px),
-      calc(100% - 4px) calc(100% - 8px),
-      calc(100% - 4px) calc(100% - 4px),
-      calc(100% - 8px) calc(100% - 4px),
-      calc(100% - 8px) 100%,
-      8px 100%,
-      8px calc(100% - 4px),
-      4px calc(100% - 4px),
-      4px calc(100% - 8px),
-      0px calc(100% - 8px),
+      var(--pixelated-corners-sm-points),
       0px 8px,
       2px 10px,
       6px 10px,
