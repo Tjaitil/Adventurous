@@ -110,6 +110,7 @@ export const inputHandler: IInputHandler = {
     for (let i = 0, n = candidates.length; i < n; i++) {
       const object = candidates[i];
       if (!(object instanceof Building) || object.type !== 'building') continue;
+      if (!object.isInteractive) continue;
       if (
         py > object.diameterUp &&
         py < object.diameterDown &&
@@ -307,7 +308,7 @@ export const inputHandler: IInputHandler = {
     );
     for (let i = 0, n = candidates.length; i < n; i++) {
       const obj = candidates[i];
-      if (!(obj instanceof Character)) continue;
+      if (!(obj instanceof Character) || !obj.hasConversation) continue;
       if (Math.abs(px - obj.x) < 32 && Math.abs(py - obj.y) < 32) {
         this.characterMatch = obj;
         break;

@@ -15,6 +15,11 @@ final class WorldLoaderService
      */
     private array $objectCollisionData = [];
 
+    /**
+     * @var list<string>
+     */
+    private array $nonInteractiveBuildings = [];
+
     private string $map;
 
     /**
@@ -238,6 +243,8 @@ final class WorldLoaderService
         if ($this->map === '9.9') {
             $object['visible'] = false;
         }
+
+        $object['isInteractive'] = ! in_array($object['displayName'], $this->nonInteractiveBuildings);
 
         return $object;
     }

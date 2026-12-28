@@ -57,6 +57,7 @@ export type IBuildingGameObject = GameObject &
     type: 'building';
     id: number;
     displayName: string;
+    isInteractive: boolean;
   };
 
 export type ICharacterGameObject = GameObject &
