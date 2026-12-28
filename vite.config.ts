@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => {
         ui: {
           button: {
             slots: {
-              base: 'rounded px-3 py-2.5 pixelated-corners-sm',
+              base: 'relative rounded px-3 py-2.5 pixelated-corners-sm pixelated-focus-ring-sm',
             },
             variants: {
               size: {
