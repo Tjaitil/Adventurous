@@ -73,7 +73,7 @@ export default defineConfig(({ mode }) => {
                   body: 'p-4 sm:p-4',
                 },
                 soft: {
-                  root: 'bg-(--ui-card-soft-bg) text-(--ui-card-soft-color) before:border-(--ui-card-soft-outer-border-color) after:border-(--ui-card-soft-inner-border-color) [--focus-border-color:var(--color-orange-50)]',
+                  root: 'bg-(--ui-card-soft-bg) text-(--ui-card-soft-color) before:border-(--ui-card-soft-outer-border-color) after:border-(--ui-card-soft-inner-border-color) [--focus-border-color:var(--color-orange-50)] [--selected-bg-color:var(--color-primary-400)]',
                   body: 'p-4 sm:p-4',
                 },
                 /**
