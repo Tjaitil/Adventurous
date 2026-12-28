@@ -18,7 +18,7 @@ final class WorldLoaderService
     /**
      * @var list<string>
      */
-    private array $nonInteractiveBuildings = [];
+    private array $nonInteractiveBuildings = ['market'];
 
     private string $map;
 

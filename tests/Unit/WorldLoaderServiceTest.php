@@ -136,6 +136,20 @@ class WorldLoaderServiceTest extends TestCase
         ];
     }
 
+    public function test_market_building_is_not_interactive(): void
+    {
+        $this->putMapFile('3.2', [], buildings: [
+            $this->makeBuildingObject(src: 'market.png'),
+            $this->makeBuildingObject(src: 'tavern.png'),
+        ]);
+
+        $this->service->setMap('3.2');
+        $result = $this->service->getWorldData();
+
+        $this->assertFalse($this->findObjectBySrc($result, 'market.png')['isInteractive']);
+        $this->assertTrue($this->findObjectBySrc($result, 'tavern.png')['isInteractive']);
+    }
+
     public function test_building_src_is_normalised_for_city_centre(): void
     {
         $this->putMapFile('3.3', [], buildings: [

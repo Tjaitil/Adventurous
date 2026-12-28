@@ -1885,24 +1885,6 @@ parameters:
 			path: app/Http/Controllers/gameguide.php
 
 		-
-			message: '#^Method market\:\:index\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/market.php
-
-		-
-			message: '#^Property market\:\:\$data has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Http/Controllers/market.php
-
-		-
-			message: '#^Property market\:\:\$post_data has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Http/Controllers/market.php
-
-		-
 			message: '#^Method newuser\:\:index\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -3355,138 +3337,6 @@ parameters:
 			path: app/Models/LevelUp_model.php
 
 		-
-			message: '#^Function get_item not found\.$#'
-			identifier: function.notFound
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Function get_template not found\.$#'
-			identifier: function.notFound
-			count: 7
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:cancelOffer\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:cancelOffer\(\) has parameter \$POST with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:fetchItem\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:fetchItem\(\) has parameter \$POST with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:getData\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:getData\(\) has parameter \$js with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:getOffers\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:newOffer\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:newOffer\(\) has parameter \$POST with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:searchOffers\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:searchOffers\(\) has parameter \$item with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:trade\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:trade\(\) has parameter \$POST with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:update_records\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:update_records\(\) has parameter \$offer_info with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:update_records\(\) has parameter \$type with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Method Market_model\:\:update_records\(\) has parameter \$username with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Property Market_model\:\:\$session has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
-			message: '#^Property Market_model\:\:\$username has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/Market_model.php
-
-		-
 			message: '#^Property App\\Models\\MerchantOffer\:\:\$dates has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -4227,12 +4077,6 @@ parameters:
 		-
 			message: '#^Method App\\Models\\gamedata_model\:\:__construct\(\) has parameter \$username with no type specified\.$#'
 			identifier: missingType.parameter
-			count: 1
-			path: app/Models/gamedata_model.php
-
-		-
-			message: '#^Method App\\Models\\gamedata_model\:\:checkMarket\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/gamedata_model.php
 
