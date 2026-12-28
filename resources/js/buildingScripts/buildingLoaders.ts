@@ -29,7 +29,7 @@ export const bakeryDataLoader: BakeryDataLoader = {
 };
 
 export const archeryShopDataLoader: ArcheryShopDataLoader = {
-  store_items: () => AdvApi.get('/archeryshop/store'),
+  store_items: () => AdvApi.get('/archeryshop/get'),
 };
 
 export const zinsStoreDataLoader: ZinsStoreDataLoader = {

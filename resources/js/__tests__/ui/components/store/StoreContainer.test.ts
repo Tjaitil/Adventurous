@@ -1,6 +1,6 @@
 import { describe, test, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/vue';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import StoreContainer from '@/ui/components/store/StoreContainer.vue';
 import type { StoreItemResource } from '@/types/StoreItemResource';

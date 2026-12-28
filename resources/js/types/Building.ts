@@ -1,21 +1,18 @@
 import type CropsModule from '@/buildingScripts/crops';
 import type merchantModule from '@/buildingScripts/merchant';
 import type MineModule from '@/buildingScripts/mine';
-import type smithyModule from '@/buildingScripts/smithy';
-import type travelBureauModule from '@/buildingScripts/travelbureau';
-import type zinsStoreModule from '@/buildingScripts/zinsstore';
 
 type BuildingModuleMapping = {
   bakery: null;
   travelbureau: null;
-  stockpile: typeof stockpileModule;
+  stockpile: null;
   mine: MineModule;
   crops: CropsModule;
   zinsstore: null;
   merchant: typeof merchantModule;
   workforcelodge: null;
-  smithy: typeof smithyModule;
-  archeryshop: typeof archeryShopModule;
+  smithy: null;
+  archeryshop: null;
   armory: null;
 };
 
@@ -37,8 +34,25 @@ export type Buildings = (typeof Buildings)[keyof typeof Buildings];
 
 export type BuildingName = keyof BuildingModuleMapping;
 
-export type VuePage = 'armory' | 'stockpile' | 'workforcelodge';
+export type VuePage =
+  | 'armory'
+  | 'workforcelodge'
+  | 'stockpile'
+  | 'smithy'
+  | 'bakery'
+  | 'archeryshop'
+  | 'travelbureau'
+  | 'zinsstore';
 
 export function isVuePage(page: BuildingName): page is VuePage {
-  return page === 'armory' || page === 'stockpile' || page === 'workforcelodge';
+  return [
+    'armory',
+    'workforcelodge',
+    'smithy',
+    'bakery',
+    'archeryshop',
+    'travelbureau',
+    'zinsstore',
+    'stockpile',
+  ].includes(page);
 }

@@ -72,6 +72,55 @@ import StockpilePage from '../buildings/StockpilePage.vue';
 import WorkforceLodgePage from '../buildings/WorkforceLodgePage.vue';
 import { useFocusOnOpen } from '../composables/useFocusOnOpen';
 import { useEscapeToClose } from '../composables/useEscapeToClose';
+import type { VuePage } from '@/types/Building';
+
+type VuePageComponent =
+  | typeof ArmoryPage
+  | typeof SmithyPage
+  | typeof BakeryPage
+  | typeof ArcheryShopPage
+  | typeof TravelBureauPage
+  | typeof ZinsStorePage
+  | typeof StockpilePage
+  | typeof WorkforceLodgePage;
+
+const vuePageMap: Record<
+  VuePage,
+  { component: VuePageComponent; preload: () => Promise<void> }
+> = {
+  stockpile: {
+    component: StockpilePage,
+    preload: () => buildingDataPreloader.preloadStockpile(),
+  },
+  workforcelodge: {
+    component: WorkforceLodgePage,
+    preload: () => buildingDataPreloader.preloadWorkforceLodge(),
+  },
+  armory: {
+    component: ArmoryPage,
+    preload: () => buildingDataPreloader.preloadArmory(),
+  },
+  smithy: {
+    component: SmithyPage,
+    preload: () => buildingDataPreloader.preloadSmithy(),
+  },
+  bakery: {
+    component: BakeryPage,
+    preload: () => buildingDataPreloader.preloadBakery(),
+  },
+  archeryshop: {
+    component: ArcheryShopPage,
+    preload: () => buildingDataPreloader.preloadArcheryShop(),
+  },
+  travelbureau: {
+    component: TravelBureauPage,
+    preload: () => buildingDataPreloader.preloadTravelBureau(),
+  },
+  zinsstore: {
+    component: ZinsStorePage,
+    preload: () => buildingDataPreloader.preloadZinsStore(),
+  },
+};
 
 const isOpen = ref(false);
 const loadingElement = useTemplateRef('loadingIcon');
@@ -105,27 +154,10 @@ const unsubRenderBuilding = gameEventBus.subscribe('RENDER_BUILDING', obj => {
   isOpen.value = true;
 
   if (!('content' in obj) && !('loading' in obj)) {
-    // Add logic once we have more buildings as VuePages
-
-    switch (obj.building) {
-      case 'armory': {
-        currentComponent.value = ArmoryPage;
-        void buildingDataPreloader.preloadArmory();
-        break;
-      }
-      case 'stockpile': {
-        currentComponent.value = StockpilePage;
-        void buildingDataPreloader.preloadStockpile();
-        break;
-      }
-      case 'workforcelodge': {
-        currentComponent.value = WorkforceLodgePage;
-        void buildingDataPreloader.preloadWorkforceLodge();
-        break;
-      }
-      default: {
-        break;
-      }
+    const entry = vuePageMap[obj.building];
+    if (entry) {
+      currentComponent.value = entry.component;
+      void entry.preload();
     }
 
     externalRendering.value = false;
