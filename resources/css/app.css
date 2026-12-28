@@ -277,14 +277,15 @@
 
 /*
   Focus ring for elements using pixelated-corners-sm. Their clip-path hides
-  outlines, so a 2px ring following the stepped corners is drawn inside.
+  outlines, so a 2px ring following the stepped corners is drawn inside,
+  2px from the edge to stay visible on any background.
   The element must be positioned.
 */
 @utility pixelated-focus-ring-sm {
   &:focus-visible::after {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: 2px;
     pointer-events: none;
     background-color: currentColor;
     clip-path: polygon(
