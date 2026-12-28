@@ -32,7 +32,7 @@
   --item-wrapper-size: 4rem;
   --item-img-size: 3rem;
 
-  --selected-bg-color: var(--color-primary-400);
+  --selected-bg-color: #a89a8a;
   --focus-border-color: var(--color-orange-400);
 
   --pixelated-corners-sm-points:
