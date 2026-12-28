@@ -64,7 +64,7 @@ export default defineConfig(({ mode }) => {
             slots: {
               root: `card relative overflow-visible after:border-primary-700 after:pointer-events-none after:absolute after:top-0 after:left-0 after:h-full after:w-full after:border-4 after:border-solid
               before:pixelated-corners before:pointer-events-none before:absolute before:top-[-8px] before:left-[-8px] before:h-[calc(100%+16px)] before:w-[calc(100%+16px)] before:border-8 before:border-solid before:content-['']
-              group-data-highlighted:before:border-(--ui-card-focus-border-color)
+              [[data-highlighted]>&]:before:border-(--ui-card-focus-border-color)
               `,
             },
             variants: {
