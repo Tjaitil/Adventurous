@@ -33,10 +33,19 @@ class BakeryControllerTest extends TestCase
         $response->json();
     }
 
+    public function test_every_bakery_item_exists_as_item()
+    {
+        $bakeryItemNames = HealingItem::where('bakery_item', 1)->pluck('item');
+
+        $missingNames = $bakeryItemNames->diff(Item::pluck('name'));
+
+        $this->assertSame([], $missingNames->values()->all());
+    }
+
     #[Group('store-purchase')]
     public function test_buy_bakery_item()
     {
-        $HealingItem = HealingItem::where('bakery_item', 1)->inRandomOrder()->limit(1)->first();
+        $HealingItem = HealingItem::where('item', 'bread')->firstOrFail();
 
         $RequiredItems = $HealingItem->requiredItems;
 
