@@ -98,8 +98,8 @@
             <tr>
                 <td><?php echo $list_info[$i][0]; ?></td>
                 <td><figure>
-                    <img src="<?php echo '../'.constant('ROUTE_IMG').str_replace('oranges', 'orange', $list_info[$i][1]).' seed.png'; ?>" />
-                    <figcaption><?php echo ucwords(str_replace('oranges', 'orange', $list_info[$i][1])).' seed'; ?></figcaption>
+                    <img src="<?php echo '../'.constant('ROUTE_IMG').($list_info[$i][1] === 'oranges' ? 'orange seeds' : $list_info[$i][1].' seed').'.png'; ?>" />
+                    <figcaption><?php echo ucwords($list_info[$i][1] === 'oranges' ? 'orange seeds' : $list_info[$i][1].' seed'); ?></figcaption>
                 </figure></td>
                 <td><figure>
                     <img src="<?php echo '../'.constant('ROUTE_IMG').$list_info[$i][1].'.png'; ?>" />

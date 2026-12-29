@@ -19,7 +19,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $this->rename('oranges seed', 'orange seed');
+        $this->rename('oranges seed', 'orange seeds');
     }
 
     /**
@@ -27,7 +27,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        $this->rename('orange seed', 'oranges seed');
+        $this->rename('orange seeds', 'oranges seed');
     }
 
     /**
