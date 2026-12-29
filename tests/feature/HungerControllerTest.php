@@ -6,6 +6,7 @@ use App\Models\HealingItem;
 use App\Models\Hunger;
 use App\Models\Item;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class HungerControllerTest extends TestCase
@@ -80,6 +81,32 @@ class HungerControllerTest extends TestCase
             'item_id' => Item::where('name', $HealingItem->item)->value('item_id'),
             'amount' => 2,
         ]);
+        $this->assertSame(81, $Hunger->refresh()->current);
+    }
+
+    #[TestWith([-5])]
+    #[TestWith([0])]
+    public function test_restore_hunger_returns_422_and_changes_nothing_for_amount_below_one(int $amount): void
+    {
+        $HealingItem = HealingItem::firstOrFail();
+        $this->insertItemToInventory($this->RandomUser, $HealingItem->item, 3);
+        $Hunger = Hunger::where('user_id', $this->RandomUser->id)->firstOrFail();
+        $Hunger->current = 50;
+        $Hunger->save();
+
+        $response = $this->postJson('/hunger/restore', [
+            'item' => $HealingItem->item,
+            'amount' => $amount,
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['amount' => 'The amount field must be at least 1.']);
+        $this->assertDatabaseHas('inventory', [
+            'user_id' => $this->RandomUser->id,
+            'item_id' => Item::where('name', $HealingItem->item)->value('item_id'),
+            'amount' => 3,
+        ]);
+        $this->assertSame(50, $Hunger->refresh()->current);
     }
 
     public function test_restore_hunger_with_invalid_item()

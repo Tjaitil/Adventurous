@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\JsonException;
+use App\Http\Requests\RestoreHungerRequest;
+use App\Http\Responses\AdvResponse;
 use App\Models\HealingItem;
 use App\Models\Hunger;
 use App\Services\GameLogService;
@@ -21,7 +23,7 @@ class HungerController extends Controller
     ) {}
 
     /**
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function getHunger(Request $request)
     {
@@ -37,24 +39,15 @@ class HungerController extends Controller
     /**
      * Restore hunger
      *
-     * @return \Illuminate\Http\JsonResponse|\App\Http\Responses\AdvResponse
+     * @return JsonResponse|AdvResponse
      */
-    public function restoreHealth(Request $request)
+    public function restoreHealth(RestoreHungerRequest $request)
     {
-        $item = $request->input('item');
+        $item = $request->string('item')->value();
         $amount = $request->integer('amount');
         $User = Auth::user();
 
-        $validator = Validator::make($request->all(), [
-            'item' => 'required|string',
-            'amount' => 'required|integer',
-        ]);
-
-        if ($validator->fails()) {
-            return new JsonResponse('Invalid input', 422);
-        }
-
-        if ($this->inventoryService->hasEnoughAmount($User->inventory,$item, $amount) === false) {
+        if ($this->inventoryService->hasEnoughAmount($User->inventory, $item, $amount) === false) {
             return advResponse([], 422)->addMessage(
                 GameLogService::addErrorLog('You do not have enough of that item'));
         }
@@ -85,7 +78,7 @@ class HungerController extends Controller
     }
 
     /**
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function getHealData(Request $request)
     {
