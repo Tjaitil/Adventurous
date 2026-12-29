@@ -2544,7 +2544,7 @@ return [
     ],
     121 => [
         'item_id' => '168',
-        'name' => 'oranges seed',
+        'name' => 'orange seeds',
         'store_value' => '50',
         'in_game' => '1',
         'towhar_rate' => '1',
