@@ -47,13 +47,19 @@ export default defineConfig(({ mode }) => {
         ui: {
           button: {
             slots: {
-              base: 'relative rounded px-3 py-2.5 pixelated-corners-sm pixelated-focus-ring-sm',
+              base: 'relative rounded px-3 py-2.5 pixelated-corners-sm pixelated-focus-shadow-ring',
             },
             variants: {
               size: {
                 md: {
                   base: 'px-3 py-2.5',
                 },
+              },
+              variant: {
+                outline:
+                  '[--pixelated-border-color:color-mix(in_oklab,currentColor_50%,transparent)]',
+                subtle:
+                  '[--pixelated-border-color:color-mix(in_oklab,currentColor_25%,transparent)]',
               },
               color: {
                 primary: 'border-amber-900',
@@ -69,22 +75,22 @@ export default defineConfig(({ mode }) => {
             variants: {
               variant: {
                 outline: {
-                  root: 'bg-(--ui-card-bg) text-(--ui-card-color) before:border-(--ui-card-outer-border-color) after:border-(--ui-card-inner-border-color)',
+                  root: 'bg-(--ui-card-bg) text-(--ui-card-color) before:border-(--ui-card-outer-border-color) after:border-(--ui-card-inner-border-color) [--focus-color:var(--color-orange-600)]',
                   body: 'p-4 sm:p-4',
                 },
                 soft: {
-                  root: 'bg-(--ui-card-soft-bg) text-(--ui-card-soft-color) before:border-(--ui-card-soft-outer-border-color) after:border-(--ui-card-soft-inner-border-color) [--focus-border-color:var(--color-orange-50)] [--selected-bg-color:var(--color-primary-400)]',
+                  root: 'bg-(--ui-card-soft-bg) text-(--ui-card-soft-color) before:border-(--ui-card-soft-outer-border-color) after:border-(--ui-card-soft-inner-border-color) [--selected-bg-color:var(--color-primary-400)]',
                   body: 'p-4 sm:p-4',
                 },
                 /**
                  * This uses a opacity background. Adjust when needed a variant
                  */
                 subtle: {
-                  root: 'before:border-(--ui-card-subtle-outer-border-color) text-(--ui-card-color) [--focus-border-color:var(--color-orange-50)]',
+                  root: 'before:border-(--ui-card-subtle-outer-border-color) text-(--ui-card-color)',
                   body: 'p-4 sm:p-4',
                 },
                 solid: {
-                  root: 'bg-(--ui-card-solid-bg) text-(color:--ui-card-solid-color) before:border-(--ui-card-solid-outer-border-color) after:border-(--ui-card-solid-inner-border-color) [--focus-border-color:var(--color-orange-50)]',
+                  root: 'bg-(--ui-card-solid-bg) text-(color:--ui-card-solid-color) before:border-(--ui-card-solid-outer-border-color) after:border-(--ui-card-solid-inner-border-color)',
                   body: 'p-4 sm:p-4',
                 },
               },
