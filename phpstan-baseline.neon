@@ -1903,30 +1903,6 @@ parameters:
 			path: app/Http/Controllers/newuser.php
 
 		-
-			message: '#^Method profile\:\:bindData\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/profile.php
-
-		-
-			message: '#^Method profile\:\:index\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/profile.php
-
-		-
-			message: '#^Method profile\:\:post\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/profile.php
-
-		-
-			message: '#^Property profile\:\:\$data has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Http/Controllers/profile.php
-
-		-
 			message: '#^Method registration\:\:bindData\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -3527,42 +3503,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: app/Models/Profiency_model.php
-
-		-
-			message: '#^Method Profile_model\:\:__construct\(\) has parameter \$session with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Profile_model.php
-
-		-
-			message: '#^Method Profile_model\:\:changePassword\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Profile_model.php
-
-		-
-			message: '#^Method Profile_model\:\:changePassword\(\) has parameter \$new_password with no type specified\.$#'
-			identifier: missingType.parameter
-			count: 1
-			path: app/Models/Profile_model.php
-
-		-
-			message: '#^Method Profile_model\:\:getData\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Profile_model.php
-
-		-
-			message: '#^Property Profile_model\:\:\$session has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/Profile_model.php
-
-		-
-			message: '#^Property Profile_model\:\:\$username has no type specified\.$#'
-			identifier: missingType.property
-			count: 1
-			path: app/Models/Profile_model.php
 
 		-
 			message: '#^Cannot access offset ''max_farm_workers''\|''max_mine_workers''\|''max_warriors'' on array\<string, mixed\>\|false\.$#'
