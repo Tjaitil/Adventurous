@@ -161,6 +161,46 @@ describe('gameMap.vue', () => {
     expect(mapContainer()).not.toHaveClass('invisible');
   });
 
+  it.each([
+    ['ArrowUp', { left: 0, top: -100 }],
+    ['ArrowDown', { left: 0, top: 100 }],
+    ['ArrowLeft', { left: -100, top: 0 }],
+    ['ArrowRight', { left: 100, top: 0 }],
+  ])('scrolls the map with %s', async (key, offset) => {
+    expect.hasAssertions();
+
+    renderGameMap();
+    useMapStore().toggleMapVisibility(true);
+    await nextTick();
+    const viewport = document.getElementById('map_local_img_container')
+      ?.parentElement as HTMLElement;
+    const scrollBy = vi.fn<HTMLElement['scrollBy']>();
+    viewport.scrollBy = scrollBy;
+    const event = new KeyboardEvent('keydown', { key, cancelable: true });
+
+    await fireEvent(mapContainer(), event);
+
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith(offset);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('leaves alt with an arrow key to the browser', async () => {
+    expect.hasAssertions();
+
+    renderGameMap();
+    useMapStore().toggleMapVisibility(true);
+    await nextTick();
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowLeft',
+      altKey: true,
+      cancelable: true,
+    });
+
+    await fireEvent(mapContainer(), event);
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it('places the local marker from the queried player position', async () => {
     expect.hasAssertions();
 
