@@ -67,10 +67,12 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::post('/profile/email', [ProfileController::class, 'requestEmailChange'])->middleware('throttle:5,1')->name('profile.email.update');
-    Route::post('/profile/email/resend', [ProfileController::class, 'resendEmailVerification'])->middleware('throttle:3,1')->name('profile.email.resend');
-    Route::get('/profile/email/verify/{id}/{hash}', [ProfileController::class, 'verifyEmail'])
+    Route::get('/email/verify/{id}/{hash}', [ProfileController::class, 'verifyEmail'])
         ->middleware('signed')
-        ->name('profile.email.verify');
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [ProfileController::class, 'resendEmailVerification'])
+        ->middleware('throttle:3,1')
+        ->name('verification.send');
     Route::post('/profile/password/reset-link', [ProfileController::class, 'sendPasswordResetLink'])
         ->middleware('throttle:3,1')
         ->name('profile.password.link');

@@ -22,9 +22,9 @@ class RouteTest extends TestCase
             'client' => ['name' => 'client', 'uri' => '/advclient'],
             'profile' => ['name' => 'profile', 'uri' => '/profile'],
             'profile.email.update' => ['name' => 'profile.email.update', 'uri' => '/profile/email'],
-            'profile.email.resend' => ['name' => 'profile.email.resend', 'uri' => '/profile/email/resend'],
+            'verification.send' => ['name' => 'verification.send', 'uri' => '/email/verification-notification'],
             'profile.password.link' => ['name' => 'profile.password.link', 'uri' => '/profile/password/reset-link'],
-            'profile.email.verify' => ['name' => 'profile.email.verify', 'uri' => '/profile/email/verify/1/abc', 'parameters' => ['id' => '1', 'hash' => 'abc']],
+            'verification.verify' => ['name' => 'verification.verify', 'uri' => '/email/verify/1/abc', 'parameters' => ['id' => '1', 'hash' => 'abc']],
             'password.reset' => ['name' => 'password.reset', 'uri' => '/reset-password/abc', 'parameters' => ['token' => 'abc']],
             'password.update' => ['name' => 'password.update', 'uri' => '/reset-password'],
         ];

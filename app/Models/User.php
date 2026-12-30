@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -42,7 +43,7 @@ use Illuminate\Notifications\Notifiable;
  *
  * @mixin \Eloquent
  */
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /**
      * @use HasFactory<\Database\Factories\UserFactory>
@@ -58,6 +59,34 @@ class User extends Authenticatable
         'updated_at' => 'datetime',
         'is_admin'   => 'boolean',
     ];
+
+    /**
+     * A pending email address is what gets verified, until it is confirmed.
+     */
+    public function getEmailForVerification(): string
+    {
+        return $this->pending_email ?? $this->email;
+    }
+
+    public function hasVerifiedEmail(): bool
+    {
+        return $this->pending_email === null && $this->email_verified_at !== null;
+    }
+
+    public function markEmailAsVerified(): bool
+    {
+        if ($this->pending_email !== null) {
+            $this->email = $this->pending_email;
+            $this->pending_email = null;
+        }
+
+        return $this->forceFill(['email_verified_at' => $this->freshTimestamp()])->save();
+    }
+
+    public function routeNotificationForMail(): string
+    {
+        return $this->getEmailForVerification();
+    }
 
     /**
      * @return HasOne<UserData, $this>

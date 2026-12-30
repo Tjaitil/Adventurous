@@ -53,7 +53,7 @@
               color="neutral"
               variant="outline"
               :loading="resendForm.processing"
-              @click="resendForm.post('/profile/email/resend')"
+              @click="resendForm.post('/email/verification-notification')"
             >
               {{ t('Resend') }}
             </UButton>

@@ -2,11 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Mail\VerifyNewEmail;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
@@ -40,26 +39,26 @@ class ProfileControllerTest extends TestCase
 
     public function test_email_change_sends_verification_to_new_address(): void
     {
-        Mail::fake();
+        Notification::fake();
 
         $this->actingAs($this->RandomUser)
             ->post('/profile/email', ['email' => 'new@example.com', 'current_password' => 'password'])
             ->assertSessionHasNoErrors();
 
-        Mail::assertSent(VerifyNewEmail::class, fn ($mail) => $mail->hasTo('new@example.com'));
+        Notification::assertSentTo($this->RandomUser, VerifyEmail::class, fn ($n, $channels, $notifiable) => $notifiable->routeNotificationFor('mail') === 'new@example.com');
         $this->assertSame('new@example.com', $this->RandomUser->fresh()->pending_email);
         $this->assertNotSame('new@example.com', $this->RandomUser->fresh()->email);
     }
 
     public function test_email_change_rejects_wrong_password(): void
     {
-        Mail::fake();
+        Notification::fake();
 
         $this->actingAs($this->RandomUser)
             ->post('/profile/email', ['email' => 'new@example.com', 'current_password' => 'wrong'])
             ->assertSessionHasErrors('current_password');
 
-        Mail::assertNothingSent();
+        Notification::assertNothingSent();
     }
 
     public function test_email_change_rejects_taken_email(): void
@@ -73,12 +72,12 @@ class ProfileControllerTest extends TestCase
 
     public function test_resend_sends_verification_again(): void
     {
-        Mail::fake();
+        Notification::fake();
         $this->RandomUser->forceFill(['pending_email' => 'new@example.com'])->save();
 
-        $this->actingAs($this->RandomUser)->post('/profile/email/resend');
+        $this->actingAs($this->RandomUser)->post('/email/verification-notification');
 
-        Mail::assertSent(VerifyNewEmail::class, 1);
+        Notification::assertSentToTimes($this->RandomUser, VerifyEmail::class, 1);
     }
 
     public function test_signed_link_swaps_email(): void
@@ -99,14 +98,14 @@ class ProfileControllerTest extends TestCase
         $this->RandomUser->forceFill(['pending_email' => 'new@example.com'])->save();
 
         $this->actingAs($this->RandomUser)
-            ->get('/profile/email/verify/'.$this->RandomUser->id.'/'.sha1('new@example.com'))
+            ->get('/email/verify/'.$this->RandomUser->id.'/'.sha1('new@example.com'))
             ->assertForbidden();
     }
 
     public function test_expired_link_is_rejected(): void
     {
         $this->RandomUser->forceFill(['pending_email' => 'new@example.com'])->save();
-        $Url = URL::temporarySignedRoute('profile.email.verify', now()->subMinute(), [
+        $Url = URL::temporarySignedRoute('verification.verify', now()->subMinute(), [
             'id' => $this->RandomUser->id,
             'hash' => sha1('new@example.com'),
         ]);
@@ -196,7 +195,7 @@ class ProfileControllerTest extends TestCase
 
     private function verificationUrl(User $User, string $PendingEmail): string
     {
-        return URL::temporarySignedRoute('profile.email.verify', now()->addMinutes(60), [
+        return URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), [
             'id' => $User->id,
             'hash' => sha1($PendingEmail),
         ]);
