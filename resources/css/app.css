@@ -32,6 +32,9 @@
   --item-wrapper-size: 4rem;
   --item-img-size: 3rem;
 
+  --selected-bg-color: #a89a8a;
+  --focus-color: var(--color-orange-50);
+
   --pixelated-corners-sm-points:
     0px 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0px, calc(100% - 8px) 0px,
     calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
@@ -200,8 +203,8 @@
     margin: 3px;
 
     &:focus-visible {
-      outline: 2px solid var(--borderColor);
-      box-shadow: 0 0 7px var(--borderColorDark);
+      outline: 2px solid transparent;
+      @apply focus-shadow-ring;
     }
   }
 
@@ -272,49 +275,101 @@
 }
 
 @utility pixelated-corners-sm {
-  clip-path: polygon(var(--pixelated-corners-sm-points));
+  clip-path: polygon(
+    0px 8px,
+    4px 8px,
+    4px 4px,
+    8px 4px,
+    8px 0px,
+    calc(100% - 8px) 0px,
+    calc(100% - 8px) 4px,
+    calc(100% - 4px) 4px,
+    calc(100% - 4px) 8px,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    8px calc(100% - 4px),
+    4px calc(100% - 4px),
+    4px calc(100% - 8px),
+    0px calc(100% - 8px)
+  );
 }
 
 /*
-  Focus ring for elements using pixelated-corners-sm. Their clip-path hides
-  outlines, so a 2px ring following the stepped corners is drawn inside,
-  2px from the edge to stay visible on any background.
-  The element must be positioned.
+  Stepped 2px focus ring outside elements using pixelated-corners-sm. Their
+  clip-path would hide it, so while focused the clip moves to ::before. The
+  element's own background is then only painted behind the text, and ::before
+  inherits its color. Variants with a box-shadow border set
+  --pixelated-border-color so ::before can redraw it. The element must be
+  positioned.
 */
-@utility pixelated-focus-ring-sm {
-  &:focus-visible::after {
-    content: '';
-    position: absolute;
-    inset: 2px;
-    pointer-events: none;
-    background-color: currentColor;
-    clip-path: polygon(
-      evenodd,
-      var(--pixelated-corners-sm-points),
-      0px 8px,
-      2px 10px,
-      6px 10px,
-      6px 6px,
-      10px 6px,
-      10px 2px,
-      calc(100% - 10px) 2px,
-      calc(100% - 10px) 6px,
-      calc(100% - 6px) 6px,
-      calc(100% - 6px) 10px,
-      calc(100% - 2px) 10px,
-      calc(100% - 2px) calc(100% - 10px),
-      calc(100% - 6px) calc(100% - 10px),
-      calc(100% - 6px) calc(100% - 6px),
-      calc(100% - 10px) calc(100% - 6px),
-      calc(100% - 10px) calc(100% - 2px),
-      10px calc(100% - 2px),
-      10px calc(100% - 6px),
-      6px calc(100% - 6px),
-      6px calc(100% - 10px),
-      2px calc(100% - 10px),
-      2px 10px
-    );
+@utility pixelated-focus-shadow-ring {
+  &:focus-visible {
+    isolation: isolate;
+    clip-path: none !important;
+    background-clip: text;
+    box-shadow: none !important;
+    outline: 2px solid transparent !important;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: inherit;
+      box-shadow: inset 0 0 0 1px var(--pixelated-border-color, transparent);
+      clip-path: polygon(var(--pixelated-corners-sm-points));
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      pointer-events: none;
+      background-color: var(--focus-color);
+      clip-path: polygon(
+        evenodd,
+        var(--pixelated-corners-sm-points),
+        0px 8px,
+        2px 10px,
+        6px 10px,
+        6px 6px,
+        10px 6px,
+        10px 2px,
+        calc(100% - 10px) 2px,
+        calc(100% - 10px) 6px,
+        calc(100% - 6px) 6px,
+        calc(100% - 6px) 10px,
+        calc(100% - 2px) 10px,
+        calc(100% - 2px) calc(100% - 10px),
+        calc(100% - 6px) calc(100% - 10px),
+        calc(100% - 6px) calc(100% - 6px),
+        calc(100% - 10px) calc(100% - 6px),
+        calc(100% - 10px) calc(100% - 2px),
+        10px calc(100% - 2px),
+        10px calc(100% - 6px),
+        6px calc(100% - 6px),
+        6px calc(100% - 10px),
+        2px calc(100% - 10px),
+        2px 10px
+      );
+    }
   }
+}
+
+/* 2px ring following the element's painted shape */
+@utility focus-shadow-ring {
+  /* Else the fading outline gets shadowed too */
+  transition: none !important;
+  filter: drop-shadow(2px 0 0 var(--focus-color))
+    drop-shadow(-2px 0 0 var(--focus-color))
+    drop-shadow(0 2px 0 var(--focus-color))
+    drop-shadow(0 -2px 0 var(--focus-color));
 }
 
 .app-surface {
@@ -322,22 +377,26 @@
   background: var(--surface-bg-color-gradient);
 }
 
-.u-focus-ring {
-  &:focus-visible {
-    outline: 1px solid var(--color-orange-50);
-  }
-}
 .u-focus-ring-within {
   &:focus-within {
-    outline: 1px solid var(--color-orange-50);
+    outline: 1px solid var(--focus-color);
   }
 }
 
 @layer base {
   :focus-visible {
-    outline: 1px solid var(--color-orange-50);
+    outline: 1px solid var(--focus-color);
   }
 }
+/*
+  Nuxt UI colors its focus outline and ring per color variant. Its elements
+  have data-slot, so override them all here.
+*/
+[data-slot]:focus-visible {
+  outline-color: var(--focus-color) !important;
+  --tw-ring-color: var(--focus-color) !important;
+}
+
 .card::before {
   border-style: ridge;
 }

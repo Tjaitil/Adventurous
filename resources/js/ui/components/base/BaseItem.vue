@@ -1,8 +1,7 @@
 <template>
   <component
     :is="isIneractive ? 'button' : 'div'"
-    :class="['item group', { 'u-focus-ring': showFocusStyle && isIneractive }]"
-    class="relative flex h-(--item-wrapper-size) w-(--item-wrapper-size) items-center justify-center"
+    class="item group relative flex h-(--item-wrapper-size) w-(--item-wrapper-size) items-center justify-center"
     data-scoped-styled="true"
   >
     <figure
@@ -56,7 +55,6 @@ interface Props {
   item: Item['item'];
   amount?: number;
   showAmount?: boolean;
-  showFocusStyle?: boolean;
   isIneractive?: boolean;
 }
 
@@ -67,7 +65,6 @@ const {
   showAmount = true,
   item,
   amount = undefined,
-  showFocusStyle = true,
   isIneractive = true,
 } = defineProps<Props>();
 
