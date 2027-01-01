@@ -10,6 +10,7 @@
     }"
     @focusout="onFocusOut"
     @keydown="onKeydown"
+    @keyup="onKeyup"
   >
     <div id="map_container_header" class="m-0 flex bg-orange-50 px-1 py-2">
       <img
@@ -91,10 +92,6 @@
 </template>
 
 <script setup lang="ts">
-import {
-  keyBindings,
-  type Control,
-} from '@/clientScripts/advclientKeyBindings';
 import { gameQuery } from '@/gameQuery';
 import { reportError } from '@/ui/errorReporting';
 import { useMapStore } from '@/ui/stores/MapStore';
@@ -108,6 +105,7 @@ import {
 } from 'vue';
 import { onClickOutside } from '@vueuse/core';
 import { useEscapeToClose } from '@/ui/composables/useEscapeToClose';
+import { useKeyboardScroll } from '@/ui/composables/useKeyboardScroll';
 
 const { mapLocation } = defineProps<{ mapLocation: string }>();
 
@@ -195,25 +193,11 @@ const mapContainer = useTemplateRef<HTMLElement>('mapContainer');
 
 const mapViewport = useTemplateRef<HTMLElement>('mapViewport');
 
-const scrollStep = 100;
-
-const scrollControls: { control: Control; left: number; top: number }[] = [
-  { control: 'MAP_SCROLL_UP', left: 0, top: -scrollStep },
-  { control: 'MAP_SCROLL_DOWN', left: 0, top: scrollStep },
-  { control: 'MAP_SCROLL_LEFT', left: -scrollStep, top: 0 },
-  { control: 'MAP_SCROLL_RIGHT', left: scrollStep, top: 0 },
-];
-
-const onKeydown = (event: KeyboardEvent) => {
-  const scroll = scrollControls.find(({ control }) =>
-    keyBindings.matches(control, event),
-  );
-  // Alt with the arrow keys moves through the browser history
-  if (!scroll || event.altKey) return;
-
-  event.preventDefault();
-  mapViewport.value?.scrollBy({ left: scroll.left, top: scroll.top });
-};
+const {
+  onKeydown,
+  onKeyup,
+  stop: stopScrolling,
+} = useKeyboardScroll(mapViewport);
 
 const closeMap = () => {
   if (mapStore.isMapVisible) {
@@ -236,7 +220,9 @@ const onFocusOut = (event: FocusEvent) => {
 watch(
   () => mapStore.isMapVisible,
   async isVisible => {
-    if (isVisible) {
+    if (!isVisible) {
+      stopScrolling();
+    } else {
       updatePlayerPosition();
       await nextTick();
       mapContainer.value?.focus();

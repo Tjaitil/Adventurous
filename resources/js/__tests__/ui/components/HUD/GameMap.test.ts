@@ -49,6 +49,36 @@ const renderGameMap = () => {
 const mapContainer = (): HTMLElement =>
   document.getElementById('map_container') as HTMLElement;
 
+const openMap = async () => {
+  renderGameMap();
+  useMapStore().toggleMapVisibility(true);
+  await nextTick();
+  const viewport = document.getElementById('map_local_img_container')
+    ?.parentElement as HTMLElement;
+  const scrollBy = vi.fn<(options: ScrollToOptions) => void>();
+  viewport.scrollBy = scrollBy as HTMLElement['scrollBy'];
+  return scrollBy;
+};
+
+const press = (key: string) =>
+  fireEvent.keyDown(mapContainer(), { key, code: key });
+
+const release = (key: string) =>
+  fireEvent.keyUp(mapContainer(), { key, code: key });
+
+/** The distance scrolled during the next 160ms */
+const scrolled = (scrollBy: Awaited<ReturnType<typeof openMap>>) => {
+  scrollBy.mockClear();
+  vi.advanceTimersByTime(160);
+  return scrollBy.mock.calls.reduce(
+    (total, [{ left = 0, top = 0 }]) => ({
+      left: total.left + left,
+      top: total.top + top,
+    }),
+    { left: 0, top: 0 },
+  );
+};
+
 describe('gameMap.vue', () => {
   it('closes with the close button', async () => {
     expect.hasAssertions();
@@ -161,46 +191,6 @@ describe('gameMap.vue', () => {
     expect(mapContainer()).not.toHaveClass('invisible');
   });
 
-  it.each([
-    ['ArrowUp', { left: 0, top: -100 }],
-    ['ArrowDown', { left: 0, top: 100 }],
-    ['ArrowLeft', { left: -100, top: 0 }],
-    ['ArrowRight', { left: 100, top: 0 }],
-  ])('scrolls the map with %s', async (key, offset) => {
-    expect.hasAssertions();
-
-    renderGameMap();
-    useMapStore().toggleMapVisibility(true);
-    await nextTick();
-    const viewport = document.getElementById('map_local_img_container')
-      ?.parentElement as HTMLElement;
-    const scrollBy = vi.fn<HTMLElement['scrollBy']>();
-    viewport.scrollBy = scrollBy;
-    const event = new KeyboardEvent('keydown', { key, cancelable: true });
-
-    await fireEvent(mapContainer(), event);
-
-    expect(scrollBy).toHaveBeenCalledExactlyOnceWith(offset);
-    expect(event.defaultPrevented).toBe(true);
-  });
-
-  it('leaves alt with an arrow key to the browser', async () => {
-    expect.hasAssertions();
-
-    renderGameMap();
-    useMapStore().toggleMapVisibility(true);
-    await nextTick();
-    const event = new KeyboardEvent('keydown', {
-      key: 'ArrowLeft',
-      altKey: true,
-      cancelable: true,
-    });
-
-    await fireEvent(mapContainer(), event);
-
-    expect(event.defaultPrevented).toBe(false);
-  });
-
   it('places the local marker from the queried player position', async () => {
     expect.hasAssertions();
 
@@ -244,6 +234,83 @@ describe('gameMap.vue', () => {
     useMapStore().toggleMapVisibility(true);
     await vi.waitFor(() => {
       expect(reportError).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('keyboard scrolling', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it.each([
+      ['ArrowUp', 0, -1],
+      ['ArrowDown', 0, 1],
+      ['ArrowLeft', -1, 0],
+      ['ArrowRight', 1, 0],
+    ])('scrolls while %s is held', async (key, x, y) => {
+      expect.hasAssertions();
+
+      const scrollBy = await openMap();
+      await press(key);
+      const { left, top } = scrolled(scrollBy);
+
+      expect(Math.sign(left)).toBe(x);
+      expect(Math.sign(top)).toBe(y);
+    });
+
+    it('scrolls diagonally, then straight when one key is let go', async () => {
+      expect.hasAssertions();
+
+      const scrollBy = await openMap();
+      await press('ArrowDown');
+      await press('ArrowRight');
+      const diagonal = scrolled(scrollBy);
+
+      expect(diagonal.left).toBeGreaterThan(0);
+      expect(diagonal.top).toBe(diagonal.left);
+
+      await release('ArrowDown');
+      const straight = scrolled(scrollBy);
+
+      expect(straight.left).toBeGreaterThan(0);
+      expect(straight.top).toBe(0);
+    });
+
+    it.each([
+      ['the key is let go', () => release('ArrowDown')],
+      ['the window loses focus', () => fireEvent.blur(window)],
+      [
+        'the map closes',
+        () => nextTick(() => useMapStore().toggleMapVisibility(false)),
+      ],
+    ])('stops when %s', async (_, interrupt) => {
+      expect.hasAssertions();
+
+      const scrollBy = await openMap();
+      await press('ArrowDown');
+      await interrupt();
+      await nextTick();
+
+      expect(scrolled(scrollBy)).toStrictEqual({ left: 0, top: 0 });
+    });
+
+    it('leaves alt with an arrow key to the browser', async () => {
+      expect.hasAssertions();
+
+      const scrollBy = await openMap();
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowLeft',
+        altKey: true,
+        cancelable: true,
+      });
+      await fireEvent(mapContainer(), event);
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(scrolled(scrollBy)).toStrictEqual({ left: 0, top: 0 });
     });
   });
 });
