@@ -208,37 +208,42 @@ describe('gameMap.vue', () => {
     expect(mapContainer()).not.toHaveClass('invisible');
   });
 
-  it('places the local marker from the queried player position', async () => {
-    expect.hasAssertions();
-
-    unregisters.pop()?.();
-    providePlayerPosition({ x: 400, y: 200, currentMap: '3.2' });
-    renderGameMap();
-
-    useMapStore().toggleMapVisibility(true);
-    await vi.waitFor(() => {
-      expect(document.getElementById('map_player_marker')).toHaveStyle({
-        left: '200px',
-        top: '100px',
-      });
-    });
-  });
-
-  it('places the world marker from the queried position and map', async () => {
+  it('places the marker from the queried position and map', async () => {
     expect.hasAssertions();
 
     unregisters.pop()?.();
     providePlayerPosition({ x: 1600, y: 800, currentMap: '3.2' });
     renderGameMap();
-    const mapStore = useMapStore();
-    mapStore.toggleMapType();
-
-    mapStore.toggleMapVisibility(true);
+    useMapStore().toggleMapVisibility(true);
     await vi.waitFor(() => {
       expect(document.getElementById('map_player_marker')).toHaveStyle({
         left: String(1600 / 16 + 2 * 200 - 12.5) + 'px',
         top: String(800 / 16 + 1 * 200 - 12.5) + 'px',
       });
+    });
+  });
+
+  it('centres on the player when opened', async () => {
+    expect.hasAssertions();
+
+    unregisters.pop()?.();
+    providePlayerPosition({ x: 1600, y: 800, currentMap: '3.2' });
+    renderGameMap();
+    const viewport = document.getElementById('map_content')
+      ?.parentElement as HTMLElement;
+    Object.defineProperties(viewport, {
+      clientWidth: { value: 400 },
+      clientHeight: { value: 200 },
+      scrollLeft: { value: 0, writable: true },
+      scrollTop: { value: 0, writable: true },
+    });
+
+    useMapStore().toggleMapVisibility(true);
+
+    await vi.waitFor(() => {
+      expect([viewport.scrollLeft, viewport.scrollTop]).toStrictEqual([
+        299.5, 149.5,
+      ]);
     });
   });
 
