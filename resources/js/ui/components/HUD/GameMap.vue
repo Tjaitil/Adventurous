@@ -208,7 +208,7 @@ const {
 } = useKeyboardScroll(mapViewport);
 
 const { zoom, onKeydown: onZoomKeydown } = useKeyboardZoom(mapViewport, {
-  max: 5,
+  max: 6,
 });
 
 const onKeydown = (event: KeyboardEvent) => {
