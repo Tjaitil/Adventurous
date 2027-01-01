@@ -24,7 +24,9 @@ export type Control =
   | 'MAP_SCROLL_UP'
   | 'MAP_SCROLL_DOWN'
   | 'MAP_SCROLL_LEFT'
-  | 'MAP_SCROLL_RIGHT';
+  | 'MAP_SCROLL_RIGHT'
+  | 'MAP_ZOOM_IN'
+  | 'MAP_ZOOM_OUT';
 
 /**
  * `client` is the game world, `menu` is an open overlay, `map` is the map. The
@@ -113,6 +115,8 @@ const createBindings = (): KeyBindingRecord<Control> &
     binding: 'arrowright',
     group: 'map',
   },
+  MAP_ZOOM_IN: { label: 'Zoom Map In', binding: '+', group: 'map' },
+  MAP_ZOOM_OUT: { label: 'Zoom Map Out', binding: '-', group: 'map' },
 });
 
 export const createKeyBindings = (): KeyBindings<Control> =>

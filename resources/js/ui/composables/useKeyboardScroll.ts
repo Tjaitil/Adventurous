@@ -5,9 +5,11 @@ import {
 import { useEventListener } from '@vueuse/core';
 import { onScopeDispose, type Ref } from 'vue';
 
-const pixelsPerSecond = 600;
-/** Keeps a stalled frame from jumping across the map */
-const maxFrameMs = 50;
+export interface KeyboardScrollOptions {
+  pixelsPerSecond?: number;
+  /** Keeps a stalled frame from jumping across the map */
+  maxFrameMs?: number;
+}
 
 type Direction = [x: number, y: number];
 
@@ -25,6 +27,7 @@ const directions: { control: Control; direction: Direction }[] = [
  */
 export const useKeyboardScroll = (
   element: Readonly<Ref<HTMLElement | null>>,
+  { pixelsPerSecond = 200, maxFrameMs = 50 }: KeyboardScrollOptions = {},
 ) => {
   /** Physical key to the direction it scrolls */
   const held = new Map<string, Direction>();
