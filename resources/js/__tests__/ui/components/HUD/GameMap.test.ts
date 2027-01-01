@@ -346,6 +346,17 @@ describe('gameMap.vue', () => {
       expect(content.dataset.zoom).toBe(zoom);
     });
 
+    it('keeps the player marker the same size on screen', async () => {
+      expect.hasAssertions();
+
+      await openZoomableMap();
+      await pressTimes('-', 2);
+
+      expect(document.getElementById('map_player_marker')).toHaveStyle({
+        transform: 'scale(2)',
+      });
+    });
+
     it('keeps the middle of the view in place', async () => {
       expect.hasAssertions();
 

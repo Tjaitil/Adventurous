@@ -263,6 +263,8 @@ const playerMarkerStyle = computed(() => {
   return {
     left: String(x) + 'px',
     top: String(y) + 'px',
+    // Same size on screen at every zoom level, around the same map spot
+    transform: `scale(${String(1 / zoom.value)})`,
   };
 });
 
