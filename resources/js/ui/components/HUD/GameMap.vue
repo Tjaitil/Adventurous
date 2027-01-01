@@ -217,6 +217,7 @@ watch(
       updatePlayerPosition();
       await nextTick();
       mapContainer.value?.focus();
+      centerOnPlayer();
     }
   },
 );
@@ -225,10 +226,18 @@ const playerX = ref(0);
 const playerY = ref(0);
 const currentMap = ref(mapLocation);
 
-const playerMarkerStyle = computed(() => {
+/** Top left corner of the marker on the unzoomed map */
+const playerMarkerPosition = computed(() => {
   const [mapX, mapY] = currentMap.value.split('.');
-  const x = playerX.value / 16 + (parseInt(mapX) - 1) * 200 - 12.5;
-  const y = playerY.value / 16 + (parseInt(mapY) - 1) * 200 - 12.5;
+
+  return {
+    x: playerX.value / 16 + (parseInt(mapX) - 1) * 200 - 12.5,
+    y: playerY.value / 16 + (parseInt(mapY) - 1) * 200 - 12.5,
+  };
+});
+
+const playerMarkerStyle = computed(() => {
+  const { x, y } = playerMarkerPosition.value;
 
   return {
     left: String(x) + 'px',
@@ -236,6 +245,18 @@ const playerMarkerStyle = computed(() => {
     transform: `scale(${String(1 / zoom.value)})`,
   };
 });
+
+const centerOnPlayer = () => {
+  const viewport = mapViewport.value;
+  if (!viewport) return;
+
+  const halfMarker = 12;
+  const { x, y } = playerMarkerPosition.value;
+  viewport.scrollLeft =
+    (x + halfMarker) * zoom.value - viewport.clientWidth / 2;
+  viewport.scrollTop =
+    (y + halfMarker) * zoom.value - viewport.clientHeight / 2;
+};
 
 const updatePlayerPosition = () => {
   try {

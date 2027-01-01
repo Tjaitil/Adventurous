@@ -223,6 +223,30 @@ describe('gameMap.vue', () => {
     });
   });
 
+  it('centres on the player when opened', async () => {
+    expect.hasAssertions();
+
+    unregisters.pop()?.();
+    providePlayerPosition({ x: 1600, y: 800, currentMap: '3.2' });
+    renderGameMap();
+    const viewport = document.getElementById('map_content')
+      ?.parentElement as HTMLElement;
+    Object.defineProperties(viewport, {
+      clientWidth: { value: 400 },
+      clientHeight: { value: 200 },
+      scrollLeft: { value: 0, writable: true },
+      scrollTop: { value: 0, writable: true },
+    });
+
+    useMapStore().toggleMapVisibility(true);
+
+    await vi.waitFor(() => {
+      expect([viewport.scrollLeft, viewport.scrollTop]).toStrictEqual([
+        299.5, 149.5,
+      ]);
+    });
+  });
+
   it('reports an error when no position provider is registered', async () => {
     expect.hasAssertions();
 
