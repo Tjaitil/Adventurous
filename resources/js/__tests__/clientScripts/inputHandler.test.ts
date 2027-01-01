@@ -3,12 +3,11 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useMapStore } from '@/ui/stores/MapStore';
 
 const mocks = vi.hoisted(() => ({
-  game: { properties: { inBuilding: false } },
   tutorial: { onGoing: false },
   addMessage: vi.fn<() => void>(),
 }));
 
-vi.mock('@/advclient', () => ({ Game: mocks.game }));
+vi.mock('@/utilities/itemTitle', () => ({ itemTitle: {} }));
 vi.mock('@/clientScripts/tutorial', () => ({ tutorial: mocks.tutorial }));
 vi.mock('@/utilities/GameLogger', () => ({
   GameLogger: { addMessage: mocks.addMessage },
@@ -31,10 +30,14 @@ vi.mock('@/gamepieces/Building', () => ({ Building: class {} }));
 
 import { inputHandler } from '@/clientScripts/inputHandler';
 import type { Building } from '@/gamepieces/Building';
+import type { GameProperties } from '@/types/Advclient';
 import {
   createInput as createGameInput,
   type Control,
 } from '@/clientScripts/advclientControls';
+
+const createProperties = () =>
+  ({ inBuilding: false, building: 'none' }) as GameProperties;
 
 describe('inputHandler.interactBuilding', () => {
   const fetchBuilding = vi
@@ -43,7 +46,7 @@ describe('inputHandler.interactBuilding', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.game.properties.inBuilding = false;
+    inputHandler.gameProperties = createProperties();
     mocks.tutorial.onGoing = false;
     inputHandler.buildingMatch = { displayName: 'bakery' } as Building;
   });
@@ -63,7 +66,7 @@ describe('inputHandler.interactBuilding', () => {
   });
 
   test('does nothing when already in a building', () => {
-    mocks.game.properties.inBuilding = true;
+    inputHandler.gameProperties = { ...createProperties(), inBuilding: true };
 
     inputHandler.interactBuilding();
 
@@ -93,7 +96,7 @@ describe('inputHandler.handleInput', () => {
   ] as const)('runs the action for %s', (control, method) => {
     const action = vi.spyOn(inputHandler, method).mockImplementation(() => {});
 
-    inputHandler.handleInput(createInput(control));
+    inputHandler.handleInput(createInput(control), createProperties());
 
     expect(action).toHaveBeenCalledOnce();
     action.mockRestore();
@@ -102,7 +105,10 @@ describe('inputHandler.handleInput', () => {
   test('opens the map on PLAYER_OPEN_MAP', () => {
     setActivePinia(createPinia());
 
-    inputHandler.handleInput(createInput('PLAYER_OPEN_MAP'));
+    inputHandler.handleInput(
+      createInput('PLAYER_OPEN_MAP'),
+      createProperties(),
+    );
 
     expect(useMapStore().isMapVisible).toBe(true);
   });
@@ -110,8 +116,23 @@ describe('inputHandler.handleInput', () => {
   test('leaves the map closed without a press', () => {
     setActivePinia(createPinia());
 
-    inputHandler.handleInput(createInput('PLAYER_ATTACK'));
+    inputHandler.handleInput(createInput('PLAYER_ATTACK'), createProperties());
 
     expect(useMapStore().isMapVisible).toBe(false);
+  });
+});
+
+describe('inputHandler.fetchBuilding', () => {
+  test('marks the shared properties as inside the building', async () => {
+    vi.restoreAllMocks();
+    const properties = createProperties();
+    inputHandler.handleInput(createGameInput(), properties);
+
+    await inputHandler.fetchBuilding('stockpile');
+
+    expect(properties).toMatchObject({
+      inBuilding: true,
+      building: 'stockpile',
+    });
   });
 });

@@ -308,7 +308,7 @@ export class Game {
         return false;
       }
       // World actions first, so entering a building stops movement this frame
-      inputHandler.handleInput(Game.input);
+      inputHandler.handleInput(Game.input, Game.properties);
       GamePieces.player.handleInput(Game.input, Game.properties.inBuilding);
 
       viewport.resetHudLayer();
