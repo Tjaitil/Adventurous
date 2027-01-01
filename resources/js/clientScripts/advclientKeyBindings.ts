@@ -20,10 +20,19 @@ export type Control =
   | 'MENU_NAVIGATE_UP'
   | 'MENU_NAVIGATE_DOWN'
   | 'MENU_NAVIGATE_LEFT'
-  | 'MENU_NAVIGATE_RIGHT';
+  | 'MENU_NAVIGATE_RIGHT'
+  | 'MAP_SCROLL_UP'
+  | 'MAP_SCROLL_DOWN'
+  | 'MAP_SCROLL_LEFT'
+  | 'MAP_SCROLL_RIGHT'
+  | 'MAP_ZOOM_IN'
+  | 'MAP_ZOOM_OUT';
 
-/** `client` is the game world, `menu` is an open overlay */
-export type Scope = 'client' | 'menu';
+/**
+ * `client` is the game world, `menu` is an open overlay, `map` is the map. The
+ * game loop never enters `map`, its controls only work with `matches`.
+ */
+export type Scope = 'client' | 'menu' | 'map';
 
 type ControlBinding = KeyBinding & { group: Scope };
 
@@ -90,6 +99,24 @@ const createBindings = (): KeyBindingRecord<Control> &
     binding: 'arrowright',
     group: 'menu',
   },
+  MAP_SCROLL_UP: { label: 'Scroll Map Up', binding: 'arrowup', group: 'map' },
+  MAP_SCROLL_DOWN: {
+    label: 'Scroll Map Down',
+    binding: 'arrowdown',
+    group: 'map',
+  },
+  MAP_SCROLL_LEFT: {
+    label: 'Scroll Map Left',
+    binding: 'arrowleft',
+    group: 'map',
+  },
+  MAP_SCROLL_RIGHT: {
+    label: 'Scroll Map Right',
+    binding: 'arrowright',
+    group: 'map',
+  },
+  MAP_ZOOM_IN: { label: 'Zoom Map In', binding: '+', group: 'map' },
+  MAP_ZOOM_OUT: { label: 'Zoom Map Out', binding: '-', group: 'map' },
 });
 
 export const createKeyBindings = (): KeyBindings<Control> =>

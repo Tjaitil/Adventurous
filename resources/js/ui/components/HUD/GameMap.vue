@@ -9,6 +9,8 @@
       'invisible left-full': !mapStore.isMapVisible,
     }"
     @focusout="onFocusOut"
+    @keydown="onKeydown"
+    @keyup="onKeyup"
   >
     <div id="map_container_header" class="m-0 flex bg-orange-50 px-1 py-2">
       <img
@@ -52,38 +54,45 @@
         </ul>
       </div>
     </div>
-    <div class="relative overflow-scroll">
-      <span
-        id="map_player_marker"
-        class="absolute z-10 h-6 w-6 bg-red-500"
-        :style="playerMarkerStyle"
-      ></span>
+    <div ref="mapViewport" class="relative overflow-scroll">
       <div
-        id="map_local_img_container"
+        id="map_content"
         class="relative"
-        :class="[mapStore.currentMapType === 'local' ? '' : 'hidden']"
+        :style="{ zoom }"
+        :data-zoom="zoom"
       >
-        <img
-          id="local_img"
-          :src="`/images/${currentMap}m.png`"
-          class="h-[1600px] w-[1600px] max-w-none"
-          alt="Local map"
-        />
-      </div>
-      <div
-        id="map_world_img_container"
-        class="bg-primary-500 relative h-full grid-cols-[repeat(9,200px)]"
-        :class="[mapStore.currentMapType === 'world' ? 'grid' : 'hidden']"
-      >
-        <img
-          v-for="(src, i) in worldMapImages"
-          :key="i"
-          class="image-auto-render max-w-none"
-          alt="map img"
-          height="200px"
-          width="200px"
-          :src="`/images/${src}.png`"
-        />
+        <span
+          id="map_player_marker"
+          class="absolute z-10 h-6 w-6 bg-red-500"
+          :style="playerMarkerStyle"
+        ></span>
+        <div
+          id="map_local_img_container"
+          class="relative"
+          :class="[mapStore.currentMapType === 'local' ? '' : 'hidden']"
+        >
+          <img
+            id="local_img"
+            :src="`/images/${currentMap}m.png`"
+            class="h-[1600px] w-[1600px] max-w-none"
+            alt="Local map"
+          />
+        </div>
+        <div
+          id="map_world_img_container"
+          class="bg-primary-500 relative h-full grid-cols-[repeat(9,200px)]"
+          :class="[mapStore.currentMapType === 'world' ? 'grid' : 'hidden']"
+        >
+          <img
+            v-for="(src, i) in worldMapImages"
+            :key="i"
+            class="image-auto-render max-w-none"
+            alt="map img"
+            height="200px"
+            width="200px"
+            :src="`/images/${src}.png`"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -103,6 +112,8 @@ import {
 } from 'vue';
 import { onClickOutside } from '@vueuse/core';
 import { useEscapeToClose } from '@/ui/composables/useEscapeToClose';
+import { useKeyboardScroll } from '@/ui/composables/useKeyboardScroll';
+import { useKeyboardZoom } from '@/ui/composables/useKeyboardZoom';
 
 const { mapLocation } = defineProps<{ mapLocation: string }>();
 
@@ -188,6 +199,23 @@ const mapStore = useMapStore();
 
 const mapContainer = useTemplateRef<HTMLElement>('mapContainer');
 
+const mapViewport = useTemplateRef<HTMLElement>('mapViewport');
+
+const {
+  onKeydown: onScrollKeydown,
+  onKeyup,
+  stop: stopScrolling,
+} = useKeyboardScroll(mapViewport);
+
+const { zoom, onKeydown: onZoomKeydown } = useKeyboardZoom(mapViewport, {
+  max: 6,
+});
+
+const onKeydown = (event: KeyboardEvent) => {
+  onScrollKeydown(event);
+  onZoomKeydown(event);
+};
+
 const closeMap = () => {
   if (mapStore.isMapVisible) {
     mapStore.toggleMapVisibility(false);
@@ -209,7 +237,9 @@ const onFocusOut = (event: FocusEvent) => {
 watch(
   () => mapStore.isMapVisible,
   async isVisible => {
-    if (isVisible) {
+    if (!isVisible) {
+      stopScrolling();
+    } else {
       updatePlayerPosition();
       await nextTick();
       mapContainer.value?.focus();
@@ -235,6 +265,7 @@ const playerMarkerStyle = computed(() => {
   return {
     left: String(x) + 'px',
     top: String(y) + 'px',
+    transform: `scale(${String(1 / zoom.value)})`,
   };
 });
 
