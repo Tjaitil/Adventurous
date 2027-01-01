@@ -137,7 +137,7 @@ export const inputHandler: IInputHandler = {
   },
   /** Enters the building the player is standing by, if any */
   interactBuilding() {
-    if (this.gameProperties?.inBuilding) return;
+    if (!this.gameProperties || this.gameProperties.inBuilding) return;
     if (tutorial.onGoing) {
       GameLogger.addMessage(
         'This building can not be accessed on tutorial island',

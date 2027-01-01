@@ -135,4 +135,13 @@ describe('inputHandler.fetchBuilding', () => {
       building: 'stockpile',
     });
   });
+
+  test('rejects before handleInput has provided properties', async () => {
+    vi.restoreAllMocks();
+    inputHandler.gameProperties = undefined;
+
+    await expect(inputHandler.fetchBuilding('stockpile')).rejects.toThrow(
+      'before the game loop has run',
+    );
+  });
 });
