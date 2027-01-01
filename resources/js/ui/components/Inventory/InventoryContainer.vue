@@ -77,24 +77,3 @@ const handleEvent = (e: Event, itemName: string): void => {
   inventoryStore.handleItemClick(e, itemName);
 };
 </script>
-
-<style>
-/* .inventory_item {
-  display: inline-block;
-  max-width: 104px;
-  min-width: 60px;
-  width: 30%;
-  height: 90px;
-  position: relative;
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  -khtml-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-} */
-
-/* .inventory_item figure {
-  position: relative;
-} */
-</style>
