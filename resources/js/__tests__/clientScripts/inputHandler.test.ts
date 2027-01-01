@@ -30,14 +30,11 @@ vi.mock('@/gamepieces/Building', () => ({ Building: class {} }));
 
 import { inputHandler } from '@/clientScripts/inputHandler';
 import type { Building } from '@/gamepieces/Building';
-import type { GameProperties } from '@/types/Advclient';
+import { gameEventBus } from '@/gameEventsBus';
 import {
   createInput as createGameInput,
   type Control,
 } from '@/clientScripts/advclientControls';
-
-const createProperties = () =>
-  ({ inBuilding: false, building: 'none' }) as GameProperties;
 
 describe('inputHandler.interactBuilding', () => {
   const fetchBuilding = vi
@@ -46,13 +43,12 @@ describe('inputHandler.interactBuilding', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    inputHandler.gameProperties = createProperties();
     mocks.tutorial.onGoing = false;
     inputHandler.buildingMatch = { displayName: 'bakery' } as Building;
   });
 
   test('enters the building the player is standing by', () => {
-    inputHandler.interactBuilding();
+    inputHandler.interactBuilding(false);
 
     expect(fetchBuilding).toHaveBeenCalledWith('bakery');
   });
@@ -60,15 +56,13 @@ describe('inputHandler.interactBuilding', () => {
   test('does nothing away from buildings', () => {
     inputHandler.buildingMatch = undefined;
 
-    inputHandler.interactBuilding();
+    inputHandler.interactBuilding(false);
 
     expect(fetchBuilding).not.toHaveBeenCalled();
   });
 
   test('does nothing when already in a building', () => {
-    inputHandler.gameProperties = { ...createProperties(), inBuilding: true };
-
-    inputHandler.interactBuilding();
+    inputHandler.interactBuilding(true);
 
     expect(fetchBuilding).not.toHaveBeenCalled();
   });
@@ -76,7 +70,7 @@ describe('inputHandler.interactBuilding', () => {
   test('does not enter buildings during the tutorial', () => {
     mocks.tutorial.onGoing = true;
 
-    inputHandler.interactBuilding();
+    inputHandler.interactBuilding(false);
 
     expect(fetchBuilding).not.toHaveBeenCalled();
     expect(mocks.addMessage).toHaveBeenCalledOnce();
@@ -96,7 +90,7 @@ describe('inputHandler.handleInput', () => {
   ] as const)('runs the action for %s', (control, method) => {
     const action = vi.spyOn(inputHandler, method).mockImplementation(() => {});
 
-    inputHandler.handleInput(createInput(control), createProperties());
+    inputHandler.handleInput(createInput(control), false);
 
     expect(action).toHaveBeenCalledOnce();
     action.mockRestore();
@@ -105,10 +99,7 @@ describe('inputHandler.handleInput', () => {
   test('opens the map on PLAYER_OPEN_MAP', () => {
     setActivePinia(createPinia());
 
-    inputHandler.handleInput(
-      createInput('PLAYER_OPEN_MAP'),
-      createProperties(),
-    );
+    inputHandler.handleInput(createInput('PLAYER_OPEN_MAP'), false);
 
     expect(useMapStore().isMapVisible).toBe(true);
   });
@@ -116,32 +107,21 @@ describe('inputHandler.handleInput', () => {
   test('leaves the map closed without a press', () => {
     setActivePinia(createPinia());
 
-    inputHandler.handleInput(createInput('PLAYER_ATTACK'), createProperties());
+    inputHandler.handleInput(createInput('PLAYER_ATTACK'), false);
 
     expect(useMapStore().isMapVisible).toBe(false);
   });
 });
 
 describe('inputHandler.fetchBuilding', () => {
-  test('marks the shared properties as inside the building', async () => {
+  test('announces the entered building', async () => {
     vi.restoreAllMocks();
-    const properties = createProperties();
-    inputHandler.handleInput(createGameInput(), properties);
+    const listener = vi.fn<(payload: { building: string }) => void>();
+    const unsubscribe = gameEventBus.subscribe('BUILDING_ENTERED', listener);
 
     await inputHandler.fetchBuilding('stockpile');
 
-    expect(properties).toMatchObject({
-      inBuilding: true,
-      building: 'stockpile',
-    });
-  });
-
-  test('rejects before handleInput has provided properties', async () => {
-    vi.restoreAllMocks();
-    inputHandler.gameProperties = undefined;
-
-    await expect(inputHandler.fetchBuilding('stockpile')).rejects.toThrow(
-      'before the game loop has run',
-    );
+    expect(listener).toHaveBeenCalledWith({ building: 'stockpile' });
+    unsubscribe();
   });
 });

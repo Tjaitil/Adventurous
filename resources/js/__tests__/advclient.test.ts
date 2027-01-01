@@ -393,6 +393,17 @@ describe('initGame conversation handlers', () => {
     );
   });
 
+  test('marks the player as inside the entered building', () => {
+    Game.properties.inBuilding = false;
+
+    emit('BUILDING_ENTERED', { building: 'bakery' });
+
+    expect(Game.properties).toMatchObject({
+      inBuilding: true,
+      building: 'bakery',
+    });
+  });
+
   describe('CONVERSATION_STARTED', () => {
     test('sets conversation state and hides overlay', () => {
       const setGameState = vi.spyOn(Game, 'setGameState');

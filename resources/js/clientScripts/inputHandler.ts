@@ -21,7 +21,6 @@ import { buildingDataPreloader } from '@/ui/services/buildingDataPreloader';
 import { reportError } from '@/ui/errorReporting';
 import type { GameInput } from '@/clientScripts/advclientControls';
 import { useMapStore } from '@/ui/stores/MapStore';
-import type { GameProperties } from '@/types/Advclient';
 
 function shouldSkipImport(building: string) {
   return [
@@ -50,7 +49,7 @@ interface IInputHandler {
   buildingMatch: undefined | Building;
   buildingMatchUIChanged: boolean;
   checkBuilding(mouseinputX?: number, mouseinputY?: number): void;
-  interactBuilding(): void;
+  interactBuilding(inBuilding: boolean): void;
   currentBuildingModule: any;
   isCurrentBuildingDefaultExport: boolean;
   fetchBuilding(building: string);
@@ -58,26 +57,22 @@ interface IInputHandler {
   characterMatchUIChanged: boolean;
   checkCharacter(): void;
   interactCharacter(): void;
-  /** Shared with Game, received on every handleInput call */
-  gameProperties: GameProperties | undefined;
-  handleInput(input: GameInput, gameProperties: GameProperties): void;
+  handleInput(input: GameInput, inBuilding: boolean): void;
 }
 
 export const inputHandler: IInputHandler = {
   /** Runs the actions for the controls which act on the world */
-  handleInput(input, gameProperties) {
-    this.gameProperties = gameProperties;
+  handleInput(input, inBuilding) {
     if (input.isPressed('PLAYER_START_CONVERSATION')) {
       this.interactCharacter();
     }
     if (input.isPressed('PLAYER_ENTER_BUILDING')) {
-      this.interactBuilding();
+      this.interactBuilding(inBuilding);
     }
     if (input.isPressed('PLAYER_OPEN_MAP')) {
       useMapStore().toggleMapVisibility(true);
     }
   },
-  gameProperties: undefined,
   buildingAssetsRecord: {
     [Buildings.BAKERY]: {},
     [Buildings.STOCKPILE]: {},
@@ -136,8 +131,8 @@ export const inputHandler: IInputHandler = {
     }
   },
   /** Enters the building the player is standing by, if any */
-  interactBuilding() {
-    if (!this.gameProperties || this.gameProperties.inBuilding) return;
+  interactBuilding(inBuilding) {
+    if (inBuilding) return;
     if (tutorial.onGoing) {
       GameLogger.addMessage(
         'This building can not be accessed on tutorial island',
@@ -153,11 +148,7 @@ export const inputHandler: IInputHandler = {
   isCurrentBuildingDefaultExport: false,
 
   async fetchBuilding(building: BuildingName) {
-    if (!this.gameProperties) {
-      throw new Error('fetchBuilding called before the game loop has run');
-    }
-    this.gameProperties.inBuilding = true;
-    this.gameProperties.building = building;
+    gameEventBus.emit('BUILDING_ENTERED', { building });
 
     gameEventBus.emit('CONVERSATION_END_REQUESTED', null);
 
