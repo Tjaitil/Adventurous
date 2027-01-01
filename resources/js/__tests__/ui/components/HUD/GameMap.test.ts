@@ -335,7 +335,7 @@ describe('gameMap.vue', () => {
     it.each([
       ['+', 1, '1.25'],
       ['-', 1, '0.75'],
-      ['+', 10, '2'],
+      ['+', 20, '5'],
       ['-', 10, '0.5'],
     ])('zooms with %s pressed %i times', async (key, times, zoom) => {
       expect.hasAssertions();

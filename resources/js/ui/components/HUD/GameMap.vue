@@ -207,7 +207,9 @@ const {
   stop: stopScrolling,
 } = useKeyboardScroll(mapViewport);
 
-const { zoom, onKeydown: onZoomKeydown } = useKeyboardZoom(mapViewport);
+const { zoom, onKeydown: onZoomKeydown } = useKeyboardZoom(mapViewport, {
+  max: 5,
+});
 
 const onKeydown = (event: KeyboardEvent) => {
   onScrollKeydown(event);
@@ -263,7 +265,6 @@ const playerMarkerStyle = computed(() => {
   return {
     left: String(x) + 'px',
     top: String(y) + 'px',
-    // Same size on screen at every zoom level, around the same map spot
     transform: `scale(${String(1 / zoom.value)})`,
   };
 });
