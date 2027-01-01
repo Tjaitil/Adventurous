@@ -18,7 +18,7 @@
           />
         </div>
         <div>
-          <BaseIcon icon="route" :title="$t('Route icon')" />
+          <BaseIcon icon="route icon" :title="$t('Route icon')" />
           <span class="font-bold">
             {{ formatLocationName(status.trader_assignment.base) }}
             ->

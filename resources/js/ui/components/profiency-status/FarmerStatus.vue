@@ -7,7 +7,7 @@
       <div v-show="!isFinished" class="flex flex-row items-center">
         <BaseItem :item="status.crop_type" :is-ineractive="false" />
         <p class="flex flex-row items-center gap-2">
-          <BaseIcon icon="timer" />
+          <BaseIcon icon="timer icon" />
           {{ remainder.minutes }}
           {{ $t('min') }}
           {{ remainder.seconds }}
