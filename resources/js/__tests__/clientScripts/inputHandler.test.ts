@@ -3,12 +3,11 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useMapStore } from '@/ui/stores/MapStore';
 
 const mocks = vi.hoisted(() => ({
-  game: { properties: { inBuilding: false } },
   tutorial: { onGoing: false },
   addMessage: vi.fn<() => void>(),
 }));
 
-vi.mock('@/advclient', () => ({ Game: mocks.game }));
+vi.mock('@/utilities/itemTitle', () => ({ itemTitle: {} }));
 vi.mock('@/clientScripts/tutorial', () => ({ tutorial: mocks.tutorial }));
 vi.mock('@/utilities/GameLogger', () => ({
   GameLogger: { addMessage: mocks.addMessage },
@@ -31,6 +30,7 @@ vi.mock('@/gamepieces/Building', () => ({ Building: class {} }));
 
 import { inputHandler } from '@/clientScripts/inputHandler';
 import type { Building } from '@/gamepieces/Building';
+import { gameEventBus } from '@/gameEventsBus';
 import {
   createInput as createGameInput,
   type Control,
@@ -43,13 +43,12 @@ describe('inputHandler.interactBuilding', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.game.properties.inBuilding = false;
     mocks.tutorial.onGoing = false;
     inputHandler.buildingMatch = { displayName: 'bakery' } as Building;
   });
 
   test('enters the building the player is standing by', () => {
-    inputHandler.interactBuilding();
+    inputHandler.interactBuilding(false);
 
     expect(fetchBuilding).toHaveBeenCalledWith('bakery');
   });
@@ -57,15 +56,13 @@ describe('inputHandler.interactBuilding', () => {
   test('does nothing away from buildings', () => {
     inputHandler.buildingMatch = undefined;
 
-    inputHandler.interactBuilding();
+    inputHandler.interactBuilding(false);
 
     expect(fetchBuilding).not.toHaveBeenCalled();
   });
 
   test('does nothing when already in a building', () => {
-    mocks.game.properties.inBuilding = true;
-
-    inputHandler.interactBuilding();
+    inputHandler.interactBuilding(true);
 
     expect(fetchBuilding).not.toHaveBeenCalled();
   });
@@ -73,7 +70,7 @@ describe('inputHandler.interactBuilding', () => {
   test('does not enter buildings during the tutorial', () => {
     mocks.tutorial.onGoing = true;
 
-    inputHandler.interactBuilding();
+    inputHandler.interactBuilding(false);
 
     expect(fetchBuilding).not.toHaveBeenCalled();
     expect(mocks.addMessage).toHaveBeenCalledOnce();
@@ -93,7 +90,7 @@ describe('inputHandler.handleInput', () => {
   ] as const)('runs the action for %s', (control, method) => {
     const action = vi.spyOn(inputHandler, method).mockImplementation(() => {});
 
-    inputHandler.handleInput(createInput(control));
+    inputHandler.handleInput(createInput(control), false);
 
     expect(action).toHaveBeenCalledOnce();
     action.mockRestore();
@@ -102,7 +99,7 @@ describe('inputHandler.handleInput', () => {
   test('opens the map on PLAYER_OPEN_MAP', () => {
     setActivePinia(createPinia());
 
-    inputHandler.handleInput(createInput('PLAYER_OPEN_MAP'));
+    inputHandler.handleInput(createInput('PLAYER_OPEN_MAP'), false);
 
     expect(useMapStore().isMapVisible).toBe(true);
   });
@@ -110,8 +107,21 @@ describe('inputHandler.handleInput', () => {
   test('leaves the map closed without a press', () => {
     setActivePinia(createPinia());
 
-    inputHandler.handleInput(createInput('PLAYER_ATTACK'));
+    inputHandler.handleInput(createInput('PLAYER_ATTACK'), false);
 
     expect(useMapStore().isMapVisible).toBe(false);
+  });
+});
+
+describe('inputHandler.fetchBuilding', () => {
+  test('announces the entered building', async () => {
+    vi.restoreAllMocks();
+    const listener = vi.fn<(payload: { building: string }) => void>();
+    const unsubscribe = gameEventBus.subscribe('BUILDING_ENTERED', listener);
+
+    await inputHandler.fetchBuilding('stockpile');
+
+    expect(listener).toHaveBeenCalledWith({ building: 'stockpile' });
+    unsubscribe();
   });
 });

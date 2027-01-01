@@ -2,7 +2,6 @@ import { ModuleTester, addModuleTester } from './../devtools/ModuleTester';
 import { Character } from './../gamepieces/Character';
 import { tutorial } from './tutorial';
 import { itemTitle } from '../utilities/itemTitle';
-import { Game } from '../advclient';
 import { GameLogger } from '../utilities/GameLogger';
 import type { BuildingName } from '@/types/Building';
 import { Buildings, isVuePage } from '@/types/Building';
@@ -50,7 +49,7 @@ interface IInputHandler {
   buildingMatch: undefined | Building;
   buildingMatchUIChanged: boolean;
   checkBuilding(mouseinputX?: number, mouseinputY?: number): void;
-  interactBuilding(): void;
+  interactBuilding(inBuilding: boolean): void;
   currentBuildingModule: any;
   isCurrentBuildingDefaultExport: boolean;
   fetchBuilding(building: string);
@@ -58,17 +57,17 @@ interface IInputHandler {
   characterMatchUIChanged: boolean;
   checkCharacter(): void;
   interactCharacter(): void;
-  handleInput(input: GameInput): void;
+  handleInput(input: GameInput, inBuilding: boolean): void;
 }
 
 export const inputHandler: IInputHandler = {
   /** Runs the actions for the controls which act on the world */
-  handleInput(input) {
+  handleInput(input, inBuilding) {
     if (input.isPressed('PLAYER_START_CONVERSATION')) {
       this.interactCharacter();
     }
     if (input.isPressed('PLAYER_ENTER_BUILDING')) {
-      this.interactBuilding();
+      this.interactBuilding(inBuilding);
     }
     if (input.isPressed('PLAYER_OPEN_MAP')) {
       useMapStore().toggleMapVisibility(true);
@@ -132,8 +131,8 @@ export const inputHandler: IInputHandler = {
     }
   },
   /** Enters the building the player is standing by, if any */
-  interactBuilding() {
-    if (Game.properties.inBuilding) return;
+  interactBuilding(inBuilding) {
+    if (inBuilding) return;
     if (tutorial.onGoing) {
       GameLogger.addMessage(
         'This building can not be accessed on tutorial island',
@@ -149,8 +148,7 @@ export const inputHandler: IInputHandler = {
   isCurrentBuildingDefaultExport: false,
 
   async fetchBuilding(building: BuildingName) {
-    Game.properties.inBuilding = true;
-    Game.properties.building = building;
+    gameEventBus.emit('BUILDING_ENTERED', { building });
 
     gameEventBus.emit('CONVERSATION_END_REQUESTED', null);
 
@@ -241,16 +239,14 @@ export const inputHandler: IInputHandler = {
         setUpTabList();
         if (typeof this.currentBuildingModule.default === 'function') {
           const classInstance = new this.currentBuildingModule.default();
-          new ModuleTester(classInstance, Game.properties.building, {
+          new ModuleTester(classInstance, building, {
             defaultExport: false,
           });
         } else if (this.currentBuildingModule.default.init) {
           this.currentBuildingModule.default.init();
-          new ModuleTester(
-            this.currentBuildingModule,
-            Game.properties.building,
-            { defaultExport: true },
-          );
+          new ModuleTester(this.currentBuildingModule, building, {
+            defaultExport: true,
+          });
         }
         this.currentBuildingModule = data;
       });
@@ -287,7 +283,7 @@ export const inputHandler: IInputHandler = {
           break;
       }
       if (import.meta.env.DEV) {
-        new ModuleTester(this.currentBuildingModule, Game.properties.building, {
+        new ModuleTester(this.currentBuildingModule, building, {
           defaultExport: this.isCurrentBuildingDefaultExport,
         });
       }

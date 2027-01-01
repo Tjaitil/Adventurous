@@ -23,6 +23,7 @@ class GameEventBus {
   private listeners: {
     [K in GameEventType]: Array<GameEventListener<K>>;
   } = {
+    BUILDING_ENTERED: [],
     RENDER_BUILDING: [],
     HUD_BUILDING_PROMPT_UPDATE: [],
     HUD_CONVERSATION_PROMPT_UPDATE: [],

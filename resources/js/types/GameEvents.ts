@@ -15,6 +15,7 @@ export interface GameLoggerEvents {
 }
 
 export interface InputHandlerEvents {
+  BUILDING_ENTERED: { building: BuildingName };
   RENDER_BUILDING:
     | {
         content: string;

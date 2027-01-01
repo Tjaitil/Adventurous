@@ -308,7 +308,7 @@ export class Game {
         return false;
       }
       // World actions first, so entering a building stops movement this frame
-      inputHandler.handleInput(Game.input);
+      inputHandler.handleInput(Game.input, Game.properties.inBuilding);
       GamePieces.player.handleInput(Game.input, Game.properties.inBuilding);
 
       viewport.resetHudLayer();
@@ -365,6 +365,11 @@ export const initGame = async (onError: (error: unknown) => void) => {
     inBuilding: Game.properties.inBuilding,
     building: Game.properties.building,
   }));
+
+  gameEventBus.subscribe('BUILDING_ENTERED', ({ building }) => {
+    Game.properties.inBuilding = true;
+    Game.properties.building = building;
+  });
 
   gameEventBus.subscribe('CONVERSATION_STARTED', () => {
     Game.setGameState('conversation');
