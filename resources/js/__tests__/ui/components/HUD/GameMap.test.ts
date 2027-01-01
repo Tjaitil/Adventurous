@@ -208,32 +208,13 @@ describe('gameMap.vue', () => {
     expect(mapContainer()).not.toHaveClass('invisible');
   });
 
-  it('places the local marker from the queried player position', async () => {
-    expect.hasAssertions();
-
-    unregisters.pop()?.();
-    providePlayerPosition({ x: 400, y: 200, currentMap: '3.2' });
-    renderGameMap();
-
-    useMapStore().toggleMapVisibility(true);
-    await vi.waitFor(() => {
-      expect(document.getElementById('map_player_marker')).toHaveStyle({
-        left: '200px',
-        top: '100px',
-      });
-    });
-  });
-
-  it('places the world marker from the queried position and map', async () => {
+  it('places the marker from the queried position and map', async () => {
     expect.hasAssertions();
 
     unregisters.pop()?.();
     providePlayerPosition({ x: 1600, y: 800, currentMap: '3.2' });
     renderGameMap();
-    const mapStore = useMapStore();
-    mapStore.toggleMapType();
-
-    mapStore.toggleMapVisibility(true);
+    useMapStore().toggleMapVisibility(true);
     await vi.waitFor(() => {
       expect(document.getElementById('map_player_marker')).toHaveStyle({
         left: String(1600 / 16 + 2 * 200 - 12.5) + 'px',

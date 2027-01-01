@@ -20,20 +20,7 @@
         alt="Toggle icon"
         @click="mapStore.toggleIconListVisibility()"
       />
-      <div class="relative">
-        <div
-          id="map_type_toggle_overlay"
-          class="invisible absolute top-0 left-0 z-10 h-[48px] w-[48px] cursor-pointer rounded-md bg-cyan-700 opacity-60"
-        ></div>
-        <img
-          id="toggle_world_image"
-          src="/images/globe.png"
-          class="h-[48px] w-[48px] max-w-none cursor-pointer"
-          alt="World"
-          @click="mapStore.toggleMapType()"
-        />
-      </div>
-      <h2 id="map_header" class="w-full text-3xl">{{ $t('Local map') }}</h2>
+      <h2 id="map_header" class="w-full text-3xl">{{ $t('Map') }}</h2>
       <button
         id="close_map_button"
         type="button"
@@ -67,21 +54,8 @@
           :style="playerMarkerStyle"
         ></span>
         <div
-          id="map_local_img_container"
-          class="relative"
-          :class="[mapStore.currentMapType === 'local' ? '' : 'hidden']"
-        >
-          <img
-            id="local_img"
-            :src="`/images/${currentMap}m.png`"
-            class="h-[1600px] w-[1600px] max-w-none"
-            alt="Local map"
-          />
-        </div>
-        <div
           id="map_world_img_container"
-          class="bg-primary-500 relative h-full grid-cols-[repeat(9,200px)]"
-          :class="[mapStore.currentMapType === 'world' ? 'grid' : 'hidden']"
+          class="bg-primary-500 relative grid h-full grid-cols-[repeat(9,200px)]"
         >
           <img
             v-for="(src, i) in worldMapImages"
@@ -252,16 +226,10 @@ const playerY = ref(0);
 const currentMap = ref(mapLocation);
 
 const playerMarkerStyle = computed(() => {
-  let x = playerX.value;
-  let y = playerY.value;
-  if (mapStore.currentMapType === 'local') {
-    x = x / 2;
-    y = y / 2;
-  } else {
-    const map = currentMap.value.split('.');
-    x = x / 16 + (parseInt(map[0]) - 1) * 200 - 12.5;
-    y = y / 16 + (parseInt(map[1]) - 1) * 200 - 12.5;
-  }
+  const [mapX, mapY] = currentMap.value.split('.');
+  const x = playerX.value / 16 + (parseInt(mapX) - 1) * 200 - 12.5;
+  const y = playerY.value / 16 + (parseInt(mapY) - 1) * 200 - 12.5;
+
   return {
     left: String(x) + 'px',
     top: String(y) + 'px',
