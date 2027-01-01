@@ -62,7 +62,7 @@
             <template #label="{ item }">
               <span class="flex items-center gap-1">
                 <BaseIcon
-                  :icon="item.value"
+                  :icon="`${item.value} icon`"
                   class="h-5 w-5"
                   aria-hidden="true"
                 />

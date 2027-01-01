@@ -1,5 +1,5 @@
 <template>
-  <img :src="getComputedSrc" :alt="getComputedalt()" :title="imageTitle" />
+  <img :src="getComputedSrc" :alt="icon" :title="imageTitle" />
 </template>
 
 <script setup lang="ts">
@@ -7,26 +7,22 @@ import { computed, useAttrs } from 'vue';
 
 interface Props {
   icon:
-    | 'timer'
-    | 'route'
-    | 'help'
-    | 'miner'
-    | 'farmer'
-    | 'warrior'
-    | 'trader'
-    | 'adventurer'
-    | 'settings'
-    | 'ranged'
-    | 'melee'
-    | 'worker'
-    | 'hunted';
+    | 'timer icon'
+    | 'route icon'
+    | 'help icon'
+    | 'miner icon'
+    | 'farmer icon'
+    | 'warrior icon'
+    | 'trader icon'
+    | 'adventurer icon'
+    | 'settings icon'
+    | 'ranged icon'
+    | 'melee icon'
+    | 'worker icon'
+    | 'hunted icon';
 }
 
 const { icon } = defineProps<Props>();
-
-const getComputedalt = () => {
-  return `${icon} icon`;
-};
 
 const attrs = useAttrs();
 
@@ -35,10 +31,8 @@ const imageTitle = computed(() => {
     return attrs.title;
   }
 
-  return `${icon} icon`;
+  return icon;
 });
 
-const getComputedSrc = computed(() => {
-  return `/images/${icon} icon.png`;
-});
+const getComputedSrc = computed(() => `/images/${icon}.png`);
 </script>
