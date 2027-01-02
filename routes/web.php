@@ -19,6 +19,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MerchantController;
 use App\Http\Controllers\MineController;
 use App\Http\Controllers\ProfiencyStatusController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SkillsController;
 use App\Http\Controllers\SmithyController;
 use App\Http\Controllers\StockpileController;
@@ -44,6 +45,8 @@ Route::redirect('/', '/login');
 Route::post('/logout', [LoginController::class, 'logout']);
 Route::get('/login', [LoginController::class, 'index'])->name('login');
 Route::post('/authenticate', [LoginController::class, 'authenticate']);
+Route::get('/reset-password/{token}', [ProfileController::class, 'showResetPassword'])->name('password.reset');
+Route::post('/reset-password', [ProfileController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.update');
 
 Route::middleware(['auth'])->group(function () {
 
@@ -62,7 +65,17 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post(('conversation/next'), [ConversationController::class, 'index']);
 
-    Route::get('/profile', fn () => view('profile'));
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::post('/profile/email', [ProfileController::class, 'requestEmailChange'])->middleware('throttle:5,1')->name('profile.email.update');
+    Route::get('/email/verify/{id}/{hash}', [ProfileController::class, 'verifyEmail'])
+        ->middleware('signed')
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [ProfileController::class, 'resendEmailVerification'])
+        ->middleware('throttle:3,1')
+        ->name('verification.send');
+    Route::post('/profile/password/reset-link', [ProfileController::class, 'sendPasswordResetLink'])
+        ->middleware('throttle:3,1')
+        ->name('profile.password.link');
     Route::get('/crops', [CropsController::class, 'index']);
     Route::post('/crops/start', [CropsController::class, 'growCrops']);
     Route::post('/crops/end', [CropsController::class, 'harvestCrops']);

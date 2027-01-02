@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
 /**
  * App\Models\User
@@ -15,6 +17,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property string $email
  * @property string|null $email_verified_at
  * @property string $password
+ * @property string|null $pending_email
  * @property string|null $remember_token
  * @property \Carbon\CarbonInterface|null $created_at
  * @property \Carbon\CarbonInterface|null $updated_at
@@ -40,12 +43,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  *
  * @mixin \Eloquent
  */
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /**
      * @use HasFactory<\Database\Factories\UserFactory>
      */
-    use HasFactory;
+    use HasFactory, Notifiable;
 
     protected $fillable = ['username', 'password'];
 
@@ -56,6 +59,34 @@ class User extends Authenticatable
         'updated_at' => 'datetime',
         'is_admin'   => 'boolean',
     ];
+
+    /**
+     * A pending email address is what gets verified, until it is confirmed.
+     */
+    public function getEmailForVerification(): string
+    {
+        return $this->pending_email ?? $this->email;
+    }
+
+    public function hasVerifiedEmail(): bool
+    {
+        return $this->pending_email === null && $this->email_verified_at !== null;
+    }
+
+    public function markEmailAsVerified(): bool
+    {
+        if ($this->pending_email !== null) {
+            $this->email = $this->pending_email;
+            $this->pending_email = null;
+        }
+
+        return $this->forceFill(['email_verified_at' => $this->freshTimestamp()])->save();
+    }
+
+    public function routeNotificationForMail(): string
+    {
+        return $this->getEmailForVerification();
+    }
 
     /**
      * @return HasOne<UserData, $this>

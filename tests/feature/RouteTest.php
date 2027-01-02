@@ -13,24 +13,31 @@ class RouteTest extends TestCase
      * Named routes the application relies on, mapped to the URI they must
      * resolve to. Add a row here whenever a new ->name() route is introduced.
      *
-     * @return array<string, array{name: string, uri: string}>
+     * @return array<string, array{name: string, uri: string, parameters?: array<string, string>}>
      */
     public static function namedRouteProvider(): array
     {
         return [
             'login' => ['name' => 'login', 'uri' => '/login'],
             'client' => ['name' => 'client', 'uri' => '/advclient'],
+            'profile' => ['name' => 'profile', 'uri' => '/profile'],
+            'profile.email.update' => ['name' => 'profile.email.update', 'uri' => '/profile/email'],
+            'verification.send' => ['name' => 'verification.send', 'uri' => '/email/verification-notification'],
+            'profile.password.link' => ['name' => 'profile.password.link', 'uri' => '/profile/password/reset-link'],
+            'verification.verify' => ['name' => 'verification.verify', 'uri' => '/email/verify/1/abc', 'parameters' => ['id' => '1', 'hash' => 'abc']],
+            'password.reset' => ['name' => 'password.reset', 'uri' => '/reset-password/abc', 'parameters' => ['token' => 'abc']],
+            'password.update' => ['name' => 'password.update', 'uri' => '/reset-password'],
         ];
     }
 
     #[DataProvider('namedRouteProvider')]
-    public function test_named_route_resolves_to_expected_uri(string $name, string $uri): void
+    public function test_named_route_resolves_to_expected_uri(string $name, string $uri, array $parameters = []): void
     {
         $this->assertTrue(Route::has($name), "Route [{$name}] is not registered.");
 
         $this->assertSame(
             $uri,
-            route($name, [], false),
+            route($name, $parameters, false),
             "Named route [{$name}] did not resolve to its expected URI."
         );
     }
